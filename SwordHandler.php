@@ -3,8 +3,8 @@
 /**
  * @file SwordHandler.php
  *
- * Copyright (c) 2003-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2003-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordHandler
@@ -26,7 +26,6 @@ use APP\notification\Notification;
 use APP\notification\NotificationManager;
 use APP\plugins\generic\sword\classes\DepositPoint;
 use APP\plugins\generic\sword\classes\DepositPointsHelper;
-use APP\plugins\generic\sword\DepositPointForm;
 use APP\template\TemplateManager;
 use PKP\stageAssignment\StageAssignment;
 

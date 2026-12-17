@@ -1,8 +1,8 @@
 {**
  * templates/articles.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * Deposit articles in remote repositories
@@ -18,7 +18,7 @@
 		$('#articlesForm').pkpHandler(
 			'$.pkp.plugins.sword.js.SwordDepositPointsFormHandler',
 			{ldelim}
-				depositPointsUrl: {url|json_encode router=$smarty.const.ROUTE_PAGE page='sword' op="depositPoints"}
+				depositPointsUrl: {url|json_encode router=PKP\core\PKPApplication::ROUTE_PAGE page='sword' op="depositPoints"}
 			{rdelim}
 		);
 	{rdelim});
@@ -71,12 +71,17 @@
 									:value="item.id"
 									v-model="selectedSubmissions"
 								/>
-								<span class="listPanel__itemSubTitle">
-									{{ localize(item.publications.find(p => p.id == item.currentPublicationId).fullTitle) }}
+								<span
+									class="listPanel__itemSubTitle"
+									v-strip-unsafe-html="localize(
+										item.publications.find(p => p.id == item.currentPublicationId).fullTitle,
+										item.publications.find(p => p.id == item.currentPublicationId).locale
+									)"
+								>
 								</span>
 							</label>
 							<pkp-button element="a" :href="item.urlWorkflow" style="margin-left: auto;">
-								{{ __('common.view') }}
+								{{ t('common.view') }}
 							</pkp-button>
 						</div>
 					</template>

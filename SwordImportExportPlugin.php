@@ -3,8 +3,8 @@
 /**
  * @file SwordImportExportPlugin.php
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordImportExportPlugin
@@ -18,6 +18,7 @@ use PKP\core\JSONMessage;
 use PKP\db\DAORegistry;
 
 use APP\template\TemplateManager;
+use APP\core\Application;
 use APP\facades\Repo;
 
 use APP\plugins\generic\sword\classes\DepositPoint;
@@ -99,6 +100,11 @@ class SwordImportExportPlugin extends ImportExportPlugin {
 		switch (array_shift($args)) {
 			case 'index':
 			case '':
+				$templateMgr->addStyleSheet(
+					'swordImportExport',
+					$request->getBaseUrl() . '/' . $this->getPluginPath() . '/css/sword.css',
+					['contexts' => 'backend']
+				);
 				$depositPointDao = DAORegistry::getDAO('DepositPointDAO');
 				$depositPoints = $depositPointDao->getByContextId($context->getId(), SWORD_DEPOSIT_TYPE_MANAGER);
 				$depositPointsData = ['' => __('common.select')];
@@ -107,13 +113,13 @@ class SwordImportExportPlugin extends ImportExportPlugin {
 				}
 				$dispatcher = $request->getDispatcher();
 				$settingUrl = $dispatcher->url(
-					$request, ROUTE_PAGE,
+					$request, Application::ROUTE_PAGE,
 					null, 'management', 'settings', ['website'],
 					[],
 					'swordSettings'
 				);
 
-				$apiUrl = $request->getDispatcher()->url($request, ROUTE_API, $context->getPath(), 'submissions');
+				$apiUrl = $request->getDispatcher()->url($request, Application::ROUTE_API, $context->getPath(), 'submissions');
 				$submissionsListPanel = new \APP\components\listPanels\SubmissionsListPanel(
 					'submissions',
 					__('common.publications'),

@@ -1,8 +1,8 @@
 {**
  * templates/editDepositPointForm.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * Form for editing a deposit point
@@ -17,7 +17,7 @@
 	{rdelim});
 </script>
 
-<form id="depositPointForm" class="pkp_form" method="post" action="{url router=$smarty.const.ROUTE_COMPONENT component="plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler" op="updateDepositPoint" existingPageName=$blockName escape=false}">
+<form id="depositPointForm" class="pkp_form" method="post" action="{url router=PKP\core\PKPApplication::ROUTE_COMPONENT component="plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler" op="updateDepositPoint" existingPageName=$blockName escape=false}">
 	{csrf}
 
 	{if $depositPointId}

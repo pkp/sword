@@ -3,8 +3,8 @@
 /**
  * @file classes/sword/PKPSwordDeposit.php
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class PKPSwordDeposit
@@ -86,11 +86,11 @@ class PKPSwordDeposit {
 	 */
 	public function setMetadata($request) {
 		$publication = $this->_submission->getCurrentPublication();
-		$this->_package->setCustodian($this->_context->getContactName());
-		$this->_package->setTitle(html_entity_decode($publication->getLocalizedTitle(), ENT_QUOTES, 'UTF-8'));
-		$this->_package->setAbstract(html_entity_decode(strip_tags($publication->getLocalizedData('abstract')), ENT_QUOTES, 'UTF-8'));
-		$this->_package->setType($this->_section->getLocalizedIdentifyType());
 		$pubLocale = $publication->getData('locale');
+		$this->_package->setCustodian($this->_context->getContactName());
+		$this->_package->setTitle(html_entity_decode($publication->getLocalizedTitle($pubLocale), ENT_QUOTES, 'UTF-8'));
+		$this->_package->setAbstract(html_entity_decode(strip_tags($publication->getLocalizedData('abstract', $pubLocale)), ENT_QUOTES, 'UTF-8'));
+		$this->_package->setType($this->_section->getLocalizedIdentifyType());
 		foreach ($publication->getData('authors') as $author) {
 			$creator = $author->getFullName(true);
 			$affiliation = $author->getLocalizedAffiliationNamesAsString($pubLocale);
