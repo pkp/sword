@@ -13,13 +13,12 @@
 
 namespace APP\plugins\generic\sword;
 
-use APP\mail\variables\ContextEmailVariable;
+use APP\core\Application;
 use APP\submission\Submission;
 use PKP\context\Context;
 use PKP\mail\Mailable;
 use PKP\mail\traits\Configurable;
 use PKP\mail\traits\Recipient;
-use APP\core\Application;
 use PKP\security\Role;
 
 class SwordDepositNotification extends Mailable
@@ -51,7 +50,7 @@ class SwordDepositNotification extends Mailable
         parent::setData($locale);
         $request = Application::get()->getRequest();
         $this->addData([
-			'swordDepositUrl' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, null, 'sword', 'index', [$this->submission->getId()])
+            'swordDepositUrl' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, null, 'sword', 'index', [$this->submission->getId()])
         ]);
     }
 }

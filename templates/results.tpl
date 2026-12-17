@@ -1,8 +1,8 @@
 {**
  * templates/results.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * Display results of a deposit operation.
@@ -10,7 +10,7 @@
 
 {include file="frontend/components/header.tpl" pageTitle="user.register"}
 
-<style type="text/css">
+<style>
 div.depositPointTitle {
 	font-weight: bold;
 }

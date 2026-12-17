@@ -1,5 +1,5 @@
 {**
- * templates/articles.tpl
+ * templates/submissions.tpl
  *
  * Copyright (c) 2014-2026 Simon Fraser University
  * Copyright (c) 2003-2026 John Willinsky
