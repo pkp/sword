@@ -1,0 +1,28 @@
+/**
+ * @file css/sword.css
+ *
+ * Copyright (c) 2026 Simon Fraser University
+ * Copyright (c) 2026 John Willinsky
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * Styles for the SWORD import/export page. Matches the styles core applies to
+ * the submissions list in the native import/export plugin's #exportXmlForm.
+ */
+
+#articlesForm .submissionsListPanel .listPanel {
+	margin-bottom: 1rem;
+}
+
+#articlesForm .submissionsListPanel .listPanel__item {
+	padding-top: 0.25rem;
+	padding-bottom: 0.25rem;
+}
+
+#articlesForm .submissionsListPanel input {
+	margin-right: 0.25rem;
+}
+
+#articlesForm .submissionsListPanel label {
+	font-size: 0.875rem;
+	font-weight: normal;
+}

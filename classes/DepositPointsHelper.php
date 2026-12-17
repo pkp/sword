@@ -3,8 +3,8 @@
 /**
  * @file classes/DepositPointsHelper.php
  *
- * Copyright (c) 2003-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2003-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class DepositPointsHelper
@@ -32,6 +32,7 @@ class DepositPointsHelper {
 			// In case of any error, just return the provided URL.
 			return $url;
 		}
+		return $url;
 	}
 
 	/**

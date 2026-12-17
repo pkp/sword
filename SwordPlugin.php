@@ -3,8 +3,8 @@
 /**
  * @file SwordPlugin.php
  *
- * Copyright (c) 2013-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2013-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordPlugin
@@ -13,7 +13,6 @@
 
 namespace APP\plugins\generic\sword;
 
-use PKP\mail\SubmissionMailTemplate;
 use PKP\plugins\GenericPlugin;
 use PKP\linkAction\request\RedirectAction;
 use PKP\plugins\Hook;
@@ -31,7 +30,6 @@ use APP\plugins\generic\sword\classes\PKPSwordDeposit;
 use APP\plugins\generic\sword\SwordImportExportPlugin;
 use APP\plugins\generic\sword\classes\SwordSchemaMigration;
 use APP\plugins\generic\sword\controllers\grid\SwordDepositPointsGridHandler;
-use APP\plugins\generic\sword\controllers\grid\SubmissionListGridHandler;
 use APP\notification\Notification;
 use APP\notification\NotificationManager;
 use Illuminate\Support\Facades\Event;
@@ -122,7 +120,7 @@ class SwordPlugin extends GenericPlugin {
 	public function callbackPublish($hookName, $args) {
 		$newPublication =& $args[0];
 
-		if ($newPublication->getData('status') != STATUS_PUBLISHED) return false;
+		if ($newPublication->getData('status') != Submission::STATUS_PUBLISHED) return false;
 		$submission = Repo::submission()->get($newPublication->getData('submissionId'));
 
 		$this->performAutomaticDeposits($submission);
@@ -196,16 +194,12 @@ class SwordPlugin extends GenericPlugin {
 		}
 
 		if ($sendDepositNotification) {
-			$submissionAuthors = [];
-			$stageAssignments = StageAssignment::withSubmissionIds([$submission->getId()])
+			$submissionAuthors = StageAssignment::withSubmissionIds([$submission->getId()])
 				->withRoleIds([Role::ROLE_ID_AUTHOR])
-				->get();
-			foreach ($stageAssignments as $stageAssignment) {
-				$userId = $stageAssignment->getData('userId');
-				if (!in_array($userId, $submissionAuthors)) {
-					array_push($submissionAuthors, $userId);
-				}
-			}
+				->get()
+				->pluck('user_id')
+				->unique()
+				->all();
 
 			foreach ($submissionAuthors as $userId) {
 				$submittingUser = Repo::user()->get($userId);
@@ -276,7 +270,7 @@ class SwordPlugin extends GenericPlugin {
 		$templateMgr = TemplateManager::getManager($request);
 		$dispatcher = $request->getDispatcher();
 		$tabLabel = __('plugins.generic.sword.settingsTabLabel');
-		$templateMgr->assign(['sourceUrl' => $dispatcher->url($request, ROUTE_PAGE, null, 'sword', 'swordSettings')]);
+		$templateMgr->assign(['sourceUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'sword', 'swordSettings')]);
 		$output .= $templateMgr->fetch($this->getTemplateResource('swordSettingsTab.tpl'));
 		return false;
 	}
@@ -291,10 +285,6 @@ class SwordPlugin extends GenericPlugin {
 		$componentInstance =& $params[2];
 		if ($component == 'plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler') {
 			$componentInstance = new SwordDepositPointsGridHandler($this);
-			return true;
-		}
-		if ($component == 'plugins.generic.sword.controllers.grid.SubmissionListGridHandler') {
-			$componentInstance = new SubmissionListGridHandler($this);
 			return true;
 		}
 		return false;
@@ -328,7 +318,7 @@ class SwordPlugin extends GenericPlugin {
 				new LinkAction(
 					'swordSettings',
 					new RedirectAction($dispatcher->url(
-						$request, ROUTE_PAGE,
+						$request, Application::ROUTE_PAGE,
 						null, 'management', 'settings', ['website'],
 						['uid' => uniqid()],
 						'swordSettings'

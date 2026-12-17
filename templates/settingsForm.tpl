@@ -1,8 +1,8 @@
 {**
  * templates/settingsForm.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * SWORD plugin settings
@@ -24,7 +24,7 @@
 	{rdelim});
 </script>
 
-<form class="pkp_form" id="swordSettingsForm" method="post" action="{url router=$smarty.const.ROUTE_PAGE op="swordSettings" save=true}">
+<form class="pkp_form" id="swordSettingsForm" method="post" action="{url router=PKP\core\PKPApplication::ROUTE_PAGE op="swordSettings" save=true}">
 	{csrf}
 
 	{include file="controllers/notification/inPlaceNotification.tpl" notificationId="swordSettingsFormNotification"}
@@ -38,7 +38,7 @@
 		{/fbvFormSection}
 	{/fbvFormArea}
 
-	{capture assign="swordDepositPointsGridUrl"}{url router=$smarty.const.ROUTE_COMPONENT component="plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler" op="fetchGrid" escape=false}{/capture}
+	{capture assign="swordDepositPointsGridUrl"}{url router=PKP\core\PKPApplication::ROUTE_COMPONENT component="plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler" op="fetchGrid" escape=false}{/capture}
 	{load_url_in_div id="swordDepositPointsGridContainer" url=$swordDepositPointsGridUrl}
 
 	{fbvFormButtons id="swordSettingsFormSubmit" submitText="common.save" hideCancel=true}

@@ -3,8 +3,8 @@
 /**
  * @file SwordDepositNotification.php
  *
- * Copyright (c) 2025 Simon Fraser University
- * Copyright (c) 2025 John Willinsky
+ * Copyright (c) 2025-2026 Simon Fraser University
+ * Copyright (c) 2025-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class SwordDepositNotification
@@ -51,7 +51,7 @@ class SwordDepositNotification extends Mailable
         parent::setData($locale);
         $request = Application::get()->getRequest();
         $this->addData([
-			'swordDepositUrl' => $request->getDispatcher()->url($request, ROUTE_PAGE, null, 'sword', 'index', [$this->submission->getId()])
+			'swordDepositUrl' => $request->getDispatcher()->url($request, Application::ROUTE_PAGE, null, 'sword', 'index', [$this->submission->getId()])
         ]);
     }
 }

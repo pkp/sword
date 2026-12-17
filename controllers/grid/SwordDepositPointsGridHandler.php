@@ -3,8 +3,8 @@
 /**
  * @file controllers/grid/SwordDepositPointsGridHandler.inc.php
  *
- * Copyright (c) 2013-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2013-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointsGridHandler
@@ -22,6 +22,8 @@ use PKP\db\DAORegistry;
 use PKP\linkAction\LinkAction;
 use PKP\controllers\grid\GridColumn;
 use PKP\db\DAO;
+use APP\core\Application;
+use APP\template\TemplateManager;
 
 use APP\plugins\generic\sword\SwordPlugin;
 use APP\plugins\generic\sword\controllers\grid\form\SwordDepositPointForm;
@@ -125,7 +127,7 @@ class SwordDepositPointsGridHandler extends GridHandler {
 		return $templateMgr->fetchAjax(
 			'swordDepositPointsGridContainer',
 			$dispatcher->url(
-				$request, ROUTE_COMPONENT, null,
+				$request, Application::ROUTE_COMPONENT, null,
 				'plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler',
 				'fetchGrid'
 			)
