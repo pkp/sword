@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class DepositPointDAO
+ *
  * @brief Operations for retrieving and modifying DepositPoint objects.
  */
 
@@ -20,20 +21,16 @@ class DepositPointDAO extends DAO
 {
     /**
      * Instantiate a new data object.
-     * @return DepositPoint
      */
-    public function newDataObject()
+    public function newDataObject(): DepositPoint
     {
         return new DepositPoint();
     }
 
     /**
      * Retrieve a deposit point by ID.
-     * @param $depositPointId int
-     * @param $contextId int
-     * @return DepositPoint
      */
-    public function getById($depositPointId, $contextId = null)
+    public function getById(int $depositPointId, ?int $contextId = null): ?DepositPoint
     {
         $params = [(int) $depositPointId];
         if ($contextId) {
@@ -50,10 +47,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Internal function to return DepositPoint object from a row.
-     * @param $row array
-     * @return DepositPoint
      */
-    public function _fromRow($row)
+    public function _fromRow(array $row): DepositPoint
     {
         $depositPoint = $this->newDataObject();
         $depositPoint->setId($row['deposit_point_id']);
@@ -76,11 +71,9 @@ class DepositPointDAO extends DAO
     }
 
     /**
-     * Insert a new deposit point.
-     * @param $depositPoint DepositPoint
-     * @return int
+     * Insert a new deposit point, returning its ID.
      */
-    public function insertObject($depositPoint)
+    public function insertObject(DepositPoint $depositPoint): int
     {
         $this->update(
             'INSERT INTO deposit_points
@@ -112,7 +105,6 @@ class DepositPointDAO extends DAO
 
     /**
      * Get a list of fields for which localized data is supported
-     * @return array
      */
     public function getLocaleFieldNames(): array
     {
@@ -121,9 +113,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Update the localized fields for this object.
-     * @param $depositPoint DepositPoint
      */
-    public function updateLocaleFields($depositPoint)
+    public function updateLocaleFields(DepositPoint $depositPoint): void
     {
         $this->updateDataObjectSettings(
             'deposit_point_settings',
@@ -134,10 +125,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Update an existing deposit point.
-     * @param $depositPoint DepositPoint
-     * @return boolean
      */
-    public function updateObject($depositPoint)
+    public function updateObject(DepositPoint $depositPoint): void
     {
         $this->update(
             'UPDATE deposit_points
@@ -167,10 +156,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Check if a deposit point exists with the specified ID
-     * @param $depositPointId int Deposit Point ID
-     * @param $contextId int Context ID
      */
-    public function depositPointExists($depositPointId, $contextId)
+    public function depositPointExists(int $depositPointId, int $contextId): bool
     {
         $result = $this->retrieve(
             'SELECT COUNT(*) AS row_count FROM deposit_points WHERE deposit_point_id = ? AND context_id = ?',
@@ -181,12 +168,9 @@ class DepositPointDAO extends DAO
     }
 
     /**
-     * Delete a deposit point by ID.
-     * @param $depositPointId int
-     * @param $contextId int
-     * @return boolean
+     * Delete a deposit point by ID, returning false if it doesn't belong to the given context.
      */
-    public function deleteById($depositPointId, $contextId = null)
+    public function deleteById(int $depositPointId, ?int $contextId = null): bool
     {
         if (isset($contextId) && !$this->depositPointExists($depositPointId, $contextId)) {
             return false;
@@ -204,9 +188,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Delete deposit point by context ID.
-     * @param $contextId int
      */
-    public function deleteByContextId($contextId)
+    public function deleteByContextId(int $contextId): void
     {
         foreach ($this->getByContextId($contextId) as $depositPoint) {
             $this->deleteById($depositPoint->getId());
@@ -214,13 +197,11 @@ class DepositPointDAO extends DAO
     }
 
     /**
-     * Retrieve deposit points matching a particular context ID.
-     * @param $contextId int
-     * @param $rangeInfo object DBRangeInfo object describing range of results to return
-     * @param $type int limit results to a specific type
-     * @return Generator Set of matching DepositPoints
+     * Retrieve deposit points matching a particular context ID, optionally limited to one SWORD_DEPOSIT_TYPE_* type.
+     *
+     * @return Generator<int,DepositPoint> Matching deposit points keyed by ID
      */
-    public function getByContextId($contextId, $type = null)
+    public function getByContextId(int $contextId, ?int $type = null): Generator
     {
         $params = [(int) $contextId];
         if ($type) {
@@ -237,9 +218,8 @@ class DepositPointDAO extends DAO
 
     /**
      * Sequentially renumber deposit points in their sequence order.
-     * @param $contextId int
      */
-    public function resequenceDepositPoints($contextId)
+    public function resequenceDepositPoints(int $contextId): void
     {
         $result = $this->retrieve(
             'SELECT deposit_point_id FROM deposit_points WHERE context_id = ? ORDER BY seq',

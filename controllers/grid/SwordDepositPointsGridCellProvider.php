@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointsGridCellProvider
+ *
  * @brief Class for a cell provider to display information about deposit point
  */
 
@@ -22,32 +23,24 @@ class SwordDepositPointsGridCellProvider extends GridCellProvider
     /**
      * Extracts variables for a given column from a data element
      * so that they may be assigned to template before rendering.
-     * @param $row GridRow
-     * @param $column GridColumn
-     * @return array
+     *
+     * @param GridRow $row
+     * @param GridColumn $column
      */
-    public function getTemplateVarsFromRowColumn($row, $column)
+    public function getTemplateVarsFromRowColumn($row, $column): array
     {
         $depositPoint = $row->getData();
-        switch ($column->getId()) {
-            case 'name':
-                return ['label' => $depositPoint->getLocalizedName()];
-            case 'url':
-                return ['label' => $depositPoint->getSwordUrl()];
-            case 'type':
-                switch ($depositPoint->getType()) {
-                    case SWORD_DEPOSIT_TYPE_AUTOMATIC:
-                        return ['label' => __('plugins.generic.sword.depositPoints.type.automatic')];
-                    case SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION:
-                        return ['label' => __('plugins.generic.sword.depositPoints.type.optionalSelection')];
-                    case SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED:
-                        return ['label' => __('plugins.generic.sword.depositPoints.type.optionalFixed')];
-                    case SWORD_DEPOSIT_TYPE_MANAGER:
-                        return ['label' => __('plugins.generic.sword.depositPoints.type.manager')];
-                    default:
-                        return assert(false);
-                }
-        }
-        return parent::getTemplateVarsFromRowColumn($row, $column);
+        return match ($column->getId()) {
+            'name' => ['label' => $depositPoint->getLocalizedName()],
+            'url' => ['label' => $depositPoint->getSwordUrl()],
+            'type' => match ($depositPoint->getType()) {
+                SWORD_DEPOSIT_TYPE_AUTOMATIC => ['label' => __('plugins.generic.sword.depositPoints.type.automatic')],
+                SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION => ['label' => __('plugins.generic.sword.depositPoints.type.optionalSelection')],
+                SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED => ['label' => __('plugins.generic.sword.depositPoints.type.optionalFixed')],
+                SWORD_DEPOSIT_TYPE_MANAGER => ['label' => __('plugins.generic.sword.depositPoints.type.manager')],
+                default => parent::getTemplateVarsFromRowColumn($row, $column),
+            },
+            default => parent::getTemplateVarsFromRowColumn($row, $column),
+        };
     }
 }

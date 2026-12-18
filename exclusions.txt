@@ -1,3 +1,4 @@
+sword/.gitmodules
 sword/exclusions.txt
 sword/libs/swordappv2/examples
 sword/libs/swordappv2/test

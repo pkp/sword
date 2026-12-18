@@ -8,26 +8,26 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class PKPPackagerMetsSwap
+ *
  * @brief Extends the SwordApp client library's PackagerMetsSwap class
  */
 
 namespace APP\plugins\generic\sword\classes;
 
-require_once dirname(__FILE__) . '/../libs/swordappv2/packager_mets_swap.php';
+require_once __DIR__ . '/../libs/swordappv2/packager_mets_swap.php';
 
 class PKPPackagerMetsSwap extends \PackagerMetsSwap
 {
+    public array $sac_name_records = [];
 
-    public $sac_name_records = [];
-
-    public function writeFileGrp($fh)
+    public function writeFileGrp($fh): void
     {
-        if($this->sac_filecount) {
+        if ($this->sac_filecount) {
             parent::writeFileGrp($fh);
         }
     }
 
-    public function writeDmdSec($fh)
+    public function writeDmdSec($fh): void
     {
         parent::writeDmdSec($fh);
         if (!empty($this->sac_name_records)) {
@@ -35,14 +35,14 @@ class PKPPackagerMetsSwap extends \PackagerMetsSwap
             fwrite($fh, "<mdWrap LABEL=\"MODS Metadata\" MDTYPE=\"MODS\" MIMETYPE=\"text/xml\">\n");
             fwrite($fh, "<xmlData>\n");
             fwrite($fh, "<mods version=\"3.7\" xmlns=\"http://www.loc.gov/mods/v3\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"https://www.loc.gov/standards/mods/xml.xsd\">\n");
-            foreach($this->sac_name_records as $name_record) {
+            foreach ($this->sac_name_records as $name_record) {
                 fwrite($fh, "<name type=\"personal\">\n");
-                fwrite($fh, "<namePart type=\"given\">" . $this->clean($name_record['given']) . "</namePart>");
-                fwrite($fh, "<namePart type=\"family\">" . $this->clean($name_record['family']) . "</namePart>");
-                fwrite($fh, "<nameIdentifier type=\"email\">" . $this->clean($name_record['email']) . "</nameIdentifier>");
-                fwrite($fh, "<role><roleTerm>author</roleTerm></role>");
+                fwrite($fh, '<namePart type="given">' . $this->clean($name_record['given']) . '</namePart>');
+                fwrite($fh, '<namePart type="family">' . $this->clean($name_record['family']) . '</namePart>');
+                fwrite($fh, '<nameIdentifier type="email">' . $this->clean($name_record['email']) . '</nameIdentifier>');
+                fwrite($fh, '<role><roleTerm>author</roleTerm></role>');
                 if ($name_record['primary_contact']) {
-                    fwrite($fh, "<role><roleTerm>pkp_primary_contact</roleTerm></role>");
+                    fwrite($fh, '<role><roleTerm>pkp_primary_contact</roleTerm></role>');
                 }
                 fwrite($fh, "</name>\n");
             }

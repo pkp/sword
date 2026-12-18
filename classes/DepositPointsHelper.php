@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class DepositPointsHelper
+ *
  * @brief Deposit points Helper class
  */
 
@@ -15,11 +16,14 @@ namespace APP\plugins\generic\sword\classes;
 
 use APP\core\Application;
 
-require_once dirname(__FILE__) . '/../libs/swordappv2/swordappclient.php';
+require_once __DIR__ . '/../libs/swordappv2/swordappclient.php';
 
 class DepositPointsHelper
 {
-    public static function resolveServiceDocumentUrl($url)
+    /**
+     * Resolve a service document URL using SWORD auto-discovery, returning the given URL if none is found
+     */
+    public static function resolveServiceDocumentUrl(string $url): string
     {
         try {
             $client = Application::get()->getHttpClient();
@@ -39,16 +43,12 @@ class DepositPointsHelper
     }
 
     /**
-     * Connects to a SWORD server and return a list of deposit points
-     * @param $url string
-     * @param $username string
-     * @param $password string
-     * @return array|null
+     * Connects to a SWORD server and returns a list of collection titles keyed by collection URL
      */
-    public static function loadCollectionsFromServer($url, $username, $password, $apikey = null)
+    public static function loadCollectionsFromServer(string $url, ?string $username, ?string $password, ?string $apikey = null): array
     {
         $depositPoints = [];
-        $clientOpts = $apikey ? [CURLOPT_HTTPHEADER => ["X-Ojs-Sword-Api-Token:" . $apikey]] : [];
+        $clientOpts = $apikey ? [CURLOPT_HTTPHEADER => ['X-Ojs-Sword-Api-Token:' . $apikey]] : [];
         $client = new \SWORDAPPClient($clientOpts);
         $doc = $client->servicedocument($url, $username, $password, '');
         if ($doc->sac_status != 200) {
@@ -58,7 +58,7 @@ class DepositPointsHelper
             foreach ($doc->sac_workspaces as $workspace) {
                 if (is_array($workspace->sac_collections)) {
                     foreach ($workspace->sac_collections as $collection) {
-                        $depositPoints["$collection->sac_href"] = "$collection->sac_colltitle";
+                        $depositPoints["{$collection->sac_href}"] = "{$collection->sac_colltitle}";
                     }
                 }
             }

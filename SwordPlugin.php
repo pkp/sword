@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordPlugin
+ *
  * @brief SWORD deposit plugin class
  */
 
@@ -25,6 +26,7 @@ use APP\submission\Submission;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use PKP\core\PKPRequest;
 use PKP\core\Registry;
 use PKP\db\DAORegistry;
 use PKP\decision\types\Accept;
@@ -51,20 +53,20 @@ class SwordPlugin extends GenericPlugin
     public function register($category, $path, $mainContextId = null)
     {
         if (parent::register($category, $path, $mainContextId)) {
-            Hook::add('PluginRegistry::loadCategory', array(&$this, 'callbackLoadCategory'));
+            Hook::add('PluginRegistry::loadCategory', [&$this, 'callbackLoadCategory']);
             if ($this->getEnabled()) {
                 $depositPointDao = new DepositPointDAO();
                 DAORegistry::registerDao('DepositPointDAO', $depositPointDao);
 
                 Hook::add('TemplateManager::display', [$this, 'callbackDisplayTemplate']);
 
-                Hook::add('LoadHandler', array($this, 'callbackSwordLoadHandler'));
-                Hook::add('Template::Settings::website', array($this, 'callbackSettingsTab'));
-                Hook::add('LoadComponentHandler', array($this, 'setupGridHandler'));
+                Hook::add('LoadHandler', [$this, 'callbackSwordLoadHandler']);
+                Hook::add('Template::Settings::website', [$this, 'callbackSettingsTab']);
+                Hook::add('LoadComponentHandler', [$this, 'setupGridHandler']);
                 Event::listen(DecisionAdded::class, [$this, 'callbackAuthorDeposits']);
 
                 // Preprints
-                Hook::add('Publication::publish', array($this, 'callbackPublish'));
+                Hook::add('Publication::publish', [$this, 'callbackPublish']);
 
                 // Extend the submission schema to include the SWORD statement IRI
                 Hook::add('Schema::get::submission', function ($hookName, $args) {
@@ -82,7 +84,7 @@ class SwordPlugin extends GenericPlugin
         return false;
     }
 
-    public function callbackDisplayTemplate($hookName, $args)
+    public function callbackDisplayTemplate($hookName, $args): false
     {
         $templateMgr = $args[0];
         $template = $args[1];
@@ -92,7 +94,7 @@ class SwordPlugin extends GenericPlugin
             $submission = $templateMgr->getTemplateVars('submission');
             $publication = $submission->getCurrentPublication();
             if ($this->getSetting($journal->getId(), 'showDepositButton') && ($publication->getData('status') == Submission::STATUS_PUBLISHED || !$this->getSetting($journal->getId(), 'showDepositButtonPublishedOnly'))) {
-                $templateMgr->registerFilter("output", [$this, 'authorDashboardFilter']);
+                $templateMgr->registerFilter('output', [$this, 'authorDashboardFilter']);
             }
         }
 
@@ -101,12 +103,13 @@ class SwordPlugin extends GenericPlugin
 
     public function authorDashboardFilter($output, $templateMgr)
     {
-        if (strpos($output, '<div class="pkpWorkflow">') !== false
+        if (
+            str_contains($output, '<div class="pkpWorkflow">')
             && preg_match_all('/<\/pkp-header>/', $output, $matches, PREG_OFFSET_CAPTURE)
         ) {
             $match = $matches[0][1];
             $index = $match[1];
-            $request =& Registry::get('request');
+            $request = & Registry::get('request');
             $headerAddition = '<form action="' . $request->url(null, 'sword', 'index', $request->getRequestedArgs()) . '"><button class="pkpButton">' . __('plugins.importexport.sword.deposit') . '</button></form>';
             $output = substr($output, 0, $index) . $headerAddition . substr($output, $index);
             $templateMgr->unregisterFilter('output', [$this, 'authorDashboardFilter']);
@@ -116,24 +119,24 @@ class SwordPlugin extends GenericPlugin
 
     /**
      * Performs automatic deposit on publication
-     * @param $hookName string
-     * @param $args array
      */
-    public function callbackPublish($hookName, $args)
+    public function callbackPublish(string $hookName, array $args): bool
     {
-        $newPublication =& $args[0];
+        $newPublication = & $args[0];
 
-        if ($newPublication->getData('status') != Submission::STATUS_PUBLISHED) return false;
+        if ($newPublication->getData('status') != Submission::STATUS_PUBLISHED) {
+            return false;
+        }
         $submission = Repo::submission()->get($newPublication->getData('submissionId'));
 
         $this->performAutomaticDeposits($submission);
+        return false;
     }
 
     /**
      * Performs automatic deposit on accept decision
-     * @param $event DecisionAdded
      */
-    public function callbackAuthorDeposits(DecisionAdded $event)
+    public function callbackAuthorDeposits(DecisionAdded $event): void
     {
         if (!($event->decisionType instanceof Accept)) {
             return;
@@ -145,7 +148,7 @@ class SwordPlugin extends GenericPlugin
     /**
      * Performs automatic deposits and mails authors
      */
-    public function performAutomaticDeposits(Submission $submission)
+    public function performAutomaticDeposits(Submission $submission): void
     {
         // Perform Automatic deposits
         $request = Registry::get('request');
@@ -153,16 +156,19 @@ class SwordPlugin extends GenericPlugin
         $context = $request->getContext();
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
         $depositPoints = $depositPointDao->getByContextId($context->getId());
-        $sendDepositNotification = $this->getSetting($context->getId(), 'allowAuthorSpecify') ? true : false;
+        $sendDepositNotification = $this->getSetting($context->getId(), 'allowAuthorSpecify');
         $notificationMgr = new NotificationManager();
         foreach ($depositPoints as $depositPoint) {
             $depositType = $depositPoint->getType();
-            if (($depositType == SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION)
-                || $depositType == SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED) {
+            if (
+                ($depositType == SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION)
+                || $depositType == SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED
+            ) {
                 $sendDepositNotification = true;
             }
-            if ($depositType != SWORD_DEPOSIT_TYPE_AUTOMATIC)
+            if ($depositType != SWORD_DEPOSIT_TYPE_AUTOMATIC) {
                 continue;
+            }
 
             try {
                 $deposit = new PKPSwordDeposit($submission);
@@ -224,22 +230,18 @@ class SwordPlugin extends GenericPlugin
                 }
             }
         }
-
-        return false;
     }
 
     /**
      * @copydoc PluginRegistry::loadCategory()
      */
-    public function callbackLoadCategory($hookName, $args)
+    public function callbackLoadCategory($hookName, $args): false
     {
-        $category =& $args[0];
-        $plugins =& $args[1];
-        switch ($category) {
-            case 'importexport':
-                $importExportPlugin = new SwordImportExportPlugin($this);
-                $plugins[$importExportPlugin->getSeq()][$importExportPlugin->getPluginPath()] =& $importExportPlugin;
-                break;
+        $category = & $args[0];
+        $plugins = & $args[1];
+        if ($category == 'importexport') {
+            $importExportPlugin = new SwordImportExportPlugin($this);
+            $plugins[$importExportPlugin->getSeq()][$importExportPlugin->getPluginPath()] = & $importExportPlugin;
         }
         return false;
     }
@@ -247,12 +249,12 @@ class SwordPlugin extends GenericPlugin
     /**
      * @see PKPPageRouter::route()
      */
-    public function callbackSwordLoadHandler($hookName, $args)
+    public function callbackSwordLoadHandler($hookName, $args): bool
     {
         // Check the page.
         $page = $args[0];
         $op = $args[1];
-        $handler =& $args[3];
+        $handler = & $args[3];
 
         if ($page === 'sword' && $op == 'swordSettings') { // settings tab
             $handler = new SwordSettingsTabHandler($this);
@@ -266,14 +268,11 @@ class SwordPlugin extends GenericPlugin
 
     /**
      * Extend the website settings tabs to include sword settings
-     * @param $hookName string The name of the invoked hook
-     * @param $args array Hook parameters
-     * @return boolean Hook handling status
      */
-    public function callbackSettingsTab($hookName, $args)
+    public function callbackSettingsTab(string $hookName, array $args): bool
     {
-        $output =& $args[2];
-        $request =& Registry::get('request');
+        $output = & $args[2];
+        $request = & Registry::get('request');
         $templateMgr = TemplateManager::getManager($request);
         $dispatcher = $request->getDispatcher();
         $templateMgr->assign(['sourceUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'sword', 'swordSettings')]);
@@ -283,13 +282,11 @@ class SwordPlugin extends GenericPlugin
 
     /**
      * Permit requests to SWORD deposit points grid handler
-     * @param $hookName string The name of the hook being invoked
-     * @param $args array The parameters to the invoked hook
      */
-    public function setupGridHandler($hookName, $params)
+    public function setupGridHandler(string $hookName, array $params): bool
     {
         $component = $params[0];
-        $componentInstance =& $params[2];
+        $componentInstance = & $params[2];
         if ($component == 'plugins.generic.sword.controllers.grid.SwordDepositPointsGridHandler') {
             $componentInstance = new SwordDepositPointsGridHandler($this);
             return true;
@@ -299,18 +296,16 @@ class SwordPlugin extends GenericPlugin
 
     /**
      * Get the display name of this plugin
-     * @return string
      */
-    public function getDisplayName()
+    public function getDisplayName(): string
     {
         return __('plugins.generic.sword.displayName');
     }
 
     /**
      * Get the description of this plugin
-     * @return string
      */
-    public function getDescription()
+    public function getDescription(): string
     {
         return __('plugins.generic.sword.description');
     }
@@ -323,47 +318,49 @@ class SwordPlugin extends GenericPlugin
         $dispatcher = $request->getDispatcher();
         return array_merge(
             // Settings
-            $this->getEnabled()?array(
+            $this->getEnabled() ? [
                 new LinkAction(
                     'swordSettings',
                     new RedirectAction($dispatcher->url(
-                        $request, Application::ROUTE_PAGE,
-                        null, 'management', 'settings', ['website'],
+                        $request,
+                        Application::ROUTE_PAGE,
+                        null,
+                        'management',
+                        'settings',
+                        ['website'],
                         ['uid' => uniqid()],
                         'swordSettings'
-                        )),
+                    )),
                     __('manager.plugins.settings'),
                     null
-                    ),
-            ):array(),
+                ),
+            ] : [],
             parent::getActions($request, $verb)
         );
     }
 
     /**
-     * Get plugin JS URL
-     *
-     * @return string Public plugin JS URL
+     * Get the public URL of the plugin's JS directory
      */
-    public function getJsUrl($request)
+    public function getJsUrl(PKPRequest $request): string
     {
         return $request->getBaseUrl() . '/' . $this->getPluginPath() . '/js';
     }
 
-    public function getTypeMap()
+    public function getTypeMap(): array
     {
-        return array(
+        return [
             SWORD_DEPOSIT_TYPE_AUTOMATIC => __('plugins.generic.sword.depositPoints.type.automatic'),
             SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION => __('plugins.generic.sword.depositPoints.type.optionalSelection'),
             SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED => __('plugins.generic.sword.depositPoints.type.optionalFixed'),
             SWORD_DEPOSIT_TYPE_MANAGER => __('plugins.generic.sword.depositPoints.type.manager'),
-        );
+        ];
     }
 
     /**
      * @copydoc PKPPlugin::getInstallMigration()
      */
-    public function getInstallMigration()
+    public function getInstallMigration(): SwordSchemaMigration
     {
         return new SwordSchemaMigration();
     }
@@ -371,16 +368,15 @@ class SwordPlugin extends GenericPlugin
     /**
      * @see PKPPlugin::getInstallEmailTemplatesFile()
      */
-    public function getInstallEmailTemplatesFile()
+    public function getInstallEmailTemplatesFile(): string
     {
         return ($this->getPluginPath() . '/emailTemplates.xml');
     }
 
     /**
      * Given SWORD deposit receipt XML, find the atom:link@rel="alternate" and return its value.
-     * @return ?string
      */
-    public function getAlternateLink($xml)
+    public function getAlternateLink(string $xml): ?string
     {
         $doc = new \DOMDocument();
         $doc->loadXML($xml);

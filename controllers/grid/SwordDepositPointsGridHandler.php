@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointsGridHandler
+ *
  * @brief Handle sword deposit points grid requests.
  */
 
@@ -31,7 +32,7 @@ use PKP\security\Role;
 class SwordDepositPointsGridHandler extends GridHandler
 {
     /** @var SwordPlugin The SWORD plugin */
-    public SwordPlugin $_plugin;
+    public SwordPlugin $plugin;
 
     /**
      * Constructor
@@ -39,7 +40,7 @@ class SwordDepositPointsGridHandler extends GridHandler
     public function __construct(SwordPlugin $plugin)
     {
         parent::__construct();
-        $this->_plugin = $plugin;
+        $this->plugin = $plugin;
         $this->addRoleAssignment(
             [Role::ROLE_ID_MANAGER],
             ['index', 'fetchGrid', 'fetchRow', 'addDepositPoint', 'editDepositPoint', 'updateDepositPoint', 'delete']
@@ -58,7 +59,7 @@ class SwordDepositPointsGridHandler extends GridHandler
     /**
      * @copydoc Gridhandler::initialize()
      */
-    public function initialize($request, $args = null)
+    public function initialize($request, $args = null): void
     {
         parent::initialize($request);
         $context = $request->getContext();
@@ -115,17 +116,18 @@ class SwordDepositPointsGridHandler extends GridHandler
     /**
      * @copydoc Gridhandler::getRowInstance()
      */
-    public function getRowInstance()
+    public function getRowInstance(): SwordDepositPointsGridRow
     {
         return new SwordDepositPointsGridRow();
     }
 
     /**
      * Display the grid's containing page.
-     * @param $args array
-     * @param $request PKPRequest
+     *
+     * @param array $args
+     * @param PKPRequest $request
      */
-    public function index($args, $request)
+    public function index($args, $request): JSONMessage
     {
         $templateMgr = TemplateManager::getManager($request);
         $dispatcher = $request->getDispatcher();
@@ -143,43 +145,35 @@ class SwordDepositPointsGridHandler extends GridHandler
 
     /**
      * An action to add a new deposit point
-     * @param $args array Arguments to the request
-     * @param $request PKPRequest Request object
      */
-    public function addDepositPoint($args, $request)
+    public function addDepositPoint(array $args, PKPRequest $request): JSONMessage
     {
         return $this->editDepositPoint($args, $request);
     }
 
     /**
      * An action to edit a deposit point
-     * @param $args array Arguments to the request
-     * @param $request PKPRequest Request object
-     * @return JSONMessage Serialized JSON object
      */
-    public function editDepositPoint($args, $request)
+    public function editDepositPoint(array $args, PKPRequest $request): JSONMessage
     {
         $depositPointId = $request->getUserVar('depositPointId');
         $context = $request->getContext();
         $this->setupTemplate($request);
-        $swordDepositPointForm = new SwordDepositPointForm($this->_plugin, $context->getId(), $depositPointId);
+        $swordDepositPointForm = new SwordDepositPointForm($this->plugin, $context->getId(), $depositPointId);
         $swordDepositPointForm->initData();
         return new JSONMessage(true, $swordDepositPointForm->fetch($request));
     }
 
     /**
      * Update deposit point
-     * @param $args array
-     * @param $request PKPRequest
-     * @return JSONMessage Serialized JSON object
      */
-    public function updateDepositPoint($args, $request)
+    public function updateDepositPoint(array $args, PKPRequest $request): JSONMessage
     {
         $depositPointId = $request->getUserVar('depositPointId');
         $context = $request->getContext();
         $this->setupTemplate($request);
 
-        $swordDepositPointForm = new SwordDepositPointForm($this->_plugin, $context->getId(), $depositPointId);
+        $swordDepositPointForm = new SwordDepositPointForm($this->plugin, $context->getId(), $depositPointId);
         $swordDepositPointForm->readInputData($request);
 
         if ($swordDepositPointForm->validate()) {
@@ -193,17 +187,14 @@ class SwordDepositPointsGridHandler extends GridHandler
 
     /**
      * Delete a deposit point entry
-     * @param $args array
-     * @param $request PKPRequest
-     * @return JSONMessage Serialized JSON object
      */
-    public function delete($args, $request)
+    public function delete(array $args, PKPRequest $request): JSONMessage
     {
         $depositPointId = $request->getUserVar('depositPointId');
         $context = $request->getContext();
 
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-        $depositPointDao->deleteById($depositPointId, $context->getId());
+        $depositPointDao->deleteById((int) $depositPointId, $context->getId());
 
         return DAO::getDataChangedEvent();
     }

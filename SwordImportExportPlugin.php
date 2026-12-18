@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordImportExportPlugin
+ *
  * @brief Sword deposit plugin
  */
 
@@ -26,17 +27,15 @@ use PKP\plugins\ImportExportPlugin;
 class SwordImportExportPlugin extends ImportExportPlugin
 {
     /** @var SwordPlugin Parent plugin */
-    protected $_parentPlugin = null;
+    protected $parentPlugin = null;
 
     /**
      * Constructor
-     * @param $parentPlugin SwordPlugin
-     *
      */
-    public function __construct($parentPlugin)
+    public function __construct(SwordPlugin $parentPlugin)
     {
         parent::__construct();
-        $this->_parentPlugin = $parentPlugin;
+        $this->parentPlugin = $parentPlugin;
     }
 
     /**
@@ -51,19 +50,17 @@ class SwordImportExportPlugin extends ImportExportPlugin
 
     /**
      * Get reference to the sword plugin
-     * @return SwordPlugin
      */
-    public function getSwordPlugin()
+    public function getSwordPlugin(): SwordPlugin
     {
-        return $this->_parentPlugin;
+        return $this->parentPlugin;
     }
 
     /**
      * Get the name of this plugin. The name must be unique within
      * its category.
-     * @return String name of plugin
      */
-    public function getName()
+    public function getName(): string
     {
         return 'SwordImportExportPlugin';
     }
@@ -73,33 +70,31 @@ class SwordImportExportPlugin extends ImportExportPlugin
      */
     public function getPluginPath()
     {
-        return $this->_parentPlugin->getPluginPath();
+        return $this->parentPlugin->getPluginPath();
     }
 
     /**
      * Get the display name.
-     * @return string
      */
-    public function getDisplayName()
+    public function getDisplayName(): string
     {
         return __('plugins.importexport.sword.displayName');
     }
 
     /**
      * Get the display description.
-     * @return string
      */
-    public function getDescription()
+    public function getDescription(): string
     {
         return __('plugins.importexport.sword.description');
     }
 
     /**
      * Display the plugin.
-     * @param $args array
-     * @param $request PKPRequest
+     *
+     * @param array $args
+     * @param PKPRequest $request
      */
-
     public function display($args, $request)
     {
         parent::display($args, $request);
@@ -121,13 +116,22 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 }
                 $dispatcher = $request->getDispatcher();
                 $settingUrl = $dispatcher->url(
-                    $request, Application::ROUTE_PAGE,
-                    null, 'management', 'settings', ['website'],
+                    $request,
+                    Application::ROUTE_PAGE,
+                    null,
+                    'management',
+                    'settings',
+                    ['website'],
                     [],
                     'swordSettings'
                 );
 
-                $apiUrl = $request->getDispatcher()->url($request, Application::ROUTE_API, $context->getPath(), 'submissions');
+                $apiUrl = $request->getDispatcher()->url(
+                    $request,
+                    Application::ROUTE_API,
+                    $context->getPath(),
+                    'submissions'
+                );
                 $submissionsListPanel = new \APP\components\listPanels\SubmissionsListPanel(
                     'submissions',
                     __('common.publications'),
@@ -165,7 +169,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 $password = $request->getUserVar('swordPassword');
                 if ($password == SWORD_PASSWORD_SLUG) {
                     $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-                    $depositPoint = $depositPointDao->getById($depositPointId, $context->getId());
+                    $depositPoint = $depositPointDao->getById((int) $depositPointId, $context->getId());
                     if ($depositPoint) {
                         $password = $depositPoint->getSwordPassword();
                     }
@@ -177,7 +181,9 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 $username = $request->getUserVar('swordUsername');
 
                 $backLink = $request->url(
-                    null, null, null,
+                    null,
+                    null,
+                    null,
                     ['plugin', $this->getName()],
                     [
                         'selectedDepositPoint' => $depositPointId,
@@ -195,8 +201,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                         'title' => __('plugins.importexport.sword.requiredFieldErrorTitle'),
                         'message' => __('plugins.importexport.sword.requiredFieldErrorMessage'),
                     ];
-                }
-                else {
+                } else {
                     foreach ($submissionIds as $submissionId) {
                         $submission = Repo::submission()->get($submissionId, $request->getContext()->getId());
                         if (!$submission) {
@@ -205,17 +210,25 @@ class SwordImportExportPlugin extends ImportExportPlugin
                         try {
                             $deposit = new PKPSwordDeposit($submission);
                             $deposit->setMetadata();
-                            if ($depositGalleys) $deposit->addGalleys();
-                            if ($depositEditorial) $deposit->addEditorial();
+                            if ($depositGalleys) {
+                                $deposit->addGalleys();
+                            }
+                            if ($depositEditorial) {
+                                $deposit->addEditorial();
+                            }
                             $deposit->createPackage();
                             $response = $deposit->deposit(
                                 $swordDepositPoint,
                                 $username,
                                 $password,
-                                $request->getUserVar('swordApiKey'));
+                                $request->getUserVar('swordApiKey')
+                            );
 
-                            $statementCandidates = array_filter($response->sac_links, function($link) {
-                                return $link->sac_linkrel == 'http://purl.org/net/sword/terms/statement' || $link->sac_linkrel == 'http://purl.org/net/sword/terms/add';
+                            $statementCandidates = array_filter($response->sac_links, function ($link) {
+                                return (
+                                    $link->sac_linkrel == 'http://purl.org/net/sword/terms/statement' ||
+                                    $link->sac_linkrel == 'http://purl.org/net/sword/terms/add'
+                                );
                             });
 
                             $statementLink = array_shift($statementCandidates);
@@ -228,8 +241,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                             $ssi[$depositPointId] = $statementHref;
                             Repo::submission()->edit($submission, ['swordStatementIri' => serialize($ssi)]);
                             $deposit->cleanup();
-                        }
-                        catch (\Exception $e) {
+                        } catch (\Exception $e) {
                             $errors[] = [
                                 'title' => $submission->getCurrentPublication()->getLocalizedTitle(),
                                 'message' => $e->getMessage(),
@@ -241,8 +253,8 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 if (!empty($errors)) {
                     $errorMessage = '<dl>';
                     foreach ($errors as $error) {
-                        $errorMessage .= "<dt>" . htmlentities($error['title']) . "</dt>";
-                        $errorMessage .= "<dd>" . htmlentities($error['message']) . "</dd>";
+                        $errorMessage .= '<dt>' . htmlentities($error['title']) . '</dt>';
+                        $errorMessage .= '<dd>' . htmlentities($error['message']) . '</dd>';
                     }
                     $errorMessage .= '</dl>';
                     $templateMgr->assign([
@@ -251,8 +263,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                         'backLink' => $backLink,
                         'backLinkLabel' => 'common.back'
                     ]);
-                }
-                else {
+                } else {
                     $templateMgr->assign([
                         'title' => __('plugins.importexport.sword.depositSuccessful'),
                         'message' => 'plugins.importexport.sword.depositSuccessfulDescription',
@@ -263,7 +274,6 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 $messageTemplateFile = $this->getSwordPlugin()->getTemplateResource('message.tpl');
                 $output = $templateMgr->fetch($messageTemplateFile);
                 return new JSONMessage(true, $output);
-                break;
             default:
                 throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
         }

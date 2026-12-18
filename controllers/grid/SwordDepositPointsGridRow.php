@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointsGridRow
+ *
  * @brief Handle custom blocks grid row requests.
  */
 
@@ -23,7 +24,7 @@ class SwordDepositPointsGridRow extends GridRow
     /**
      * @copydoc GridRow::initialize()
      */
-    public function initialize($request, $template = null)
+    public function initialize($request, $template = null): void
     {
         parent::initialize($request, $template);
         $depositPointId = $this->getId();

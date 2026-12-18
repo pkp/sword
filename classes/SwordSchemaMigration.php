@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class SwordSchemaMigration
+ *
  * @brief Describe database table structures.
  */
 
@@ -19,12 +20,11 @@ use Illuminate\Support\Facades\Schema;
 
 class SwordSchemaMigration extends Migration
 {
-        /**
-         * Run the migrations.
-         * @return void
-         */
-        public function up()
-        {
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
         // Deposit points.
         Schema::create('deposit_points', function (Blueprint $table) {
             $table->bigInteger('deposit_point_id')->autoIncrement();
@@ -48,6 +48,5 @@ class SwordSchemaMigration extends Migration
             $table->index(['deposit_point_id'], 'deposit_point_settings_deposit_point_id');
             $table->unique(['deposit_point_id', 'locale', 'setting_name'], 'deposit_point_settings_pkey');
         });
-
     }
 }
