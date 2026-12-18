@@ -31,7 +31,7 @@ class DepositPointsHelper
                 error_log('SUCCESSFULLY RESOLVED ' . $matches[2]);
                 return $matches[2];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // In case of any error, just return the provided URL.
             return $url;
         }

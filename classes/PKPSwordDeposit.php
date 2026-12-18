@@ -20,7 +20,6 @@ use APP\core\Services;
 use APP\facades\Repo;
 use APP\submission\Submission;
 use Exception;
-use PKP\core\PKPRequest;
 use PKP\file\FileManager;
 use PKP\submissionFile\SubmissionFile;
 
@@ -85,9 +84,8 @@ class PKPSwordDeposit
 
     /**
      * Register the article's metadata with the SWORD deposit.
-     * @param $request PKPRequest
      */
-    public function setMetadata($request)
+    public function setMetadata()
     {
         $publication = $this->_submission->getCurrentPublication();
         $pubLocale = $publication->getData('locale');

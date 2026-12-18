@@ -16,7 +16,6 @@ namespace APP\plugins\generic\sword;
 use APP\handler\Handler;
 use APP\notification\Notification;
 use APP\notification\NotificationManager;
-use APP\template\TemplateManager;
 use PKP\core\JSONMessage;
 use PKP\core\PKPRequest;
 use PKP\security\authorization\ContextAccessPolicy;
@@ -61,7 +60,6 @@ class SwordSettingsTabHandler extends Handler
     public function swordSettings($args, $request)
     {
         $context = $request->getContext();
-        $templateMgr = TemplateManager::getManager($request);
 
         $form = new SwordSettingsForm($this->_plugin, $context);
         if ($request->getUserVar('save')) {

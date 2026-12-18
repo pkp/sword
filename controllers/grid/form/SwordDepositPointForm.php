@@ -119,8 +119,6 @@ class SwordDepositPointForm extends Form
      */
     public function execute(...$functionArgs)
     {
-        $plugin = $this->_plugin;
-
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
 
         $depositPoint = null;
