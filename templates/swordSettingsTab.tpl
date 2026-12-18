@@ -1,17 +1,17 @@
 {**
  * templates/swordSettingsTab.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * Deposit articles in remote repositories
  *}
 
-<tab id="swordSettings" label="Sword Settings">
+<tab id="swordSettings" label="{translate key="plugins.generic.sword.settingsTabLabel"}">
 	<div id="swordGridContainer"><div class="pkp_loading">
 	<span class="pkp_spinner"></span>
-	<span class="message">Loading</span>
+	<span class="message">{translate key="common.loading"}</span>
 	</div>
 	 </div>
 <script>
