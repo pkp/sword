@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointForm
+ *
  * @brief Form to create and modify deposit points
  */
 
@@ -28,30 +29,20 @@ use PKP\form\validation\FormValidatorUrl;
 
 class SwordDepositPointForm extends Form
 {
-    /** @var int Context ID */
-    protected $_contextId;
-
-    /** @var int depositPoint ID */
-    protected $_depositPointId;
-
-    /** @var SwordPlugin SWORD plugin */
-    protected $_plugin;
-
-    /** @var int Selected deposit point type */
-    protected $selectedType = null;
+    protected int $contextId;
+    protected ?int $depositPointId;
+    protected SwordPlugin $plugin;
+    protected ?int $selectedType = null;
 
     /**
      * Constructor
-     * @param $swordPlugin SwordPlugin SWORD plugin
-     * @param $contextId int Context ID
-     * @param $depositPointId int Deposit Point (if any)
      */
-    public function __construct(SwordPlugin $swordPlugin, $contextId, $depositPointId = null)
+    public function __construct(SwordPlugin $swordPlugin, int $contextId, ?int $depositPointId = null)
     {
         parent::__construct($swordPlugin->getTemplateResource('editDepositPointForm.tpl'));
-        $this->_contextId = $contextId;
-        $this->_depositPointId = $depositPointId;
-        $this->_plugin = $swordPlugin;
+        $this->contextId = $contextId;
+        $this->depositPointId = $depositPointId;
+        $this->plugin = $swordPlugin;
 
         // Add form checks
         $this->addCheck(new FormValidatorPost($this));
@@ -64,11 +55,11 @@ class SwordDepositPointForm extends Form
     /**
      * Initialize form data.
      */
-    public function initData()
+    public function initData(): void
     {
-        if ($this->_depositPointId) {
+        if ($this->depositPointId) {
             $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-            $depositPoint = $depositPointDao->getById($this->_depositPointId, $this->_contextId);
+            $depositPoint = $depositPointDao->getById($this->depositPointId, $this->contextId);
             $this->setData('swordUrl', $depositPoint->getSwordUrl());
             $this->setData('name', $depositPoint->getName(null));
             $this->setData('description', $depositPoint->getDescription(null));
@@ -82,9 +73,8 @@ class SwordDepositPointForm extends Form
 
     /**
      * Assign form data to user-submitted data.
-     * @param $request PKPRequest
      */
-    public function readInputData($request = null)
+    public function readInputData(?PKPRequest $request = null): void
     {
         $this->readUserVars(
             [
@@ -102,14 +92,14 @@ class SwordDepositPointForm extends Form
     /**
      * @copydoc Form::fetch()
      */
-    public function fetch($request, $template = null, $display = false)
+    public function fetch($request, $template = null, $display = false): ?string
     {
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign([
-            'depositPointId' => $this->_depositPointId,
-            'depositPointTypes' => $this->_plugin->getTypeMap(),
+            'depositPointId' => $this->depositPointId,
+            'depositPointTypes' => $this->plugin->getTypeMap(),
             'selectedType' => $this->selectedType,
-            'pluginJavaScriptURL' => $this->_plugin->getJsUrl($request),
+            'pluginJavaScriptURL' => $this->plugin->getJsUrl($request),
         ]);
         return parent::fetch($request, $template, $display);
     }
@@ -117,19 +107,19 @@ class SwordDepositPointForm extends Form
     /**
      * @copydoc Form::execute
      */
-    public function execute(...$functionArgs)
+    public function execute(...$functionArgs): void
     {
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
 
         $depositPoint = null;
-        if (isset($this->_depositPointId)) {
-            $depositPoint = $depositPointDao->getById($this->_depositPointId, $this->_contextId);
+        if (isset($this->depositPointId)) {
+            $depositPoint = $depositPointDao->getById($this->depositPointId, $this->contextId);
         }
         if (is_null($depositPoint)) {
             $depositPoint = new DepositPoint();
         }
 
-        $depositPoint->setContextId($this->_contextId);
+        $depositPoint->setContextId($this->contextId);
         $depositPoint->setName($this->getData('name'));
         $depositPoint->setDescription($this->getData('description'));
         $depositPoint->setType($this->getData('depositPointType'));
@@ -141,15 +131,14 @@ class SwordDepositPointForm extends Form
                 $depositPoint->setSwordUrl(DepositPointsHelper::resolveServiceDocumentUrl($this->getData('swordUrl')));
                 break;
             default:
-                $depositPoint->setSwordUrl($this->getData('swordUrl')); 
+                $depositPoint->setSwordUrl($this->getData('swordUrl'));
         }
         $depositPoint->setSwordUsername($this->getData('swordUsername'));
         $depositPoint->setSwordApikey($this->getData('swordApikey'));
         $swordPassword = $this->getData('swordPassword');
         if (($swordPassword == SWORD_PASSWORD_SLUG) && !empty($depositPoint->getId())) {
             $depositPoint->setSwordPassword($depositPoint->getSwordPassword());
-        }
-        else {
+        } else {
             $depositPoint->setSwordPassword($swordPassword);
         }
         // Update or insert deposit point

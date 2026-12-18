@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordHandler
+ *
  * @brief Handles request for sword plugin.
  */
 
@@ -17,6 +18,7 @@ use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\notification\Notification;
 use APP\notification\NotificationManager;
+use APP\plugins\generic\sword\classes\DepositPointDAO;
 use APP\plugins\generic\sword\classes\DepositPointsHelper;
 use APP\template\TemplateManager;
 use PKP\core\JSONMessage;
@@ -31,7 +33,7 @@ use PKP\stageAssignment\StageAssignment;
 class SwordHandler extends Handler
 {
     /** @var SwordPlugin Sword plugin */
-    protected $_parentPlugin = null;
+    protected $parentPlugin = null;
 
     /**
      * Constructor
@@ -40,7 +42,7 @@ class SwordHandler extends Handler
     {
         parent::__construct();
         // set reference to markup plugin
-        $this->_parentPlugin = PluginRegistry::getPlugin('generic', 'swordplugin');
+        $this->parentPlugin = PluginRegistry::getPlugin('generic', 'swordplugin');
         $this->addRoleAssignment(
             [Role::ROLE_ID_MANAGER],
             ['performManagerOnlyDeposit']
@@ -54,7 +56,7 @@ class SwordHandler extends Handler
     /**
      * @copydoc PKPHandler::authorize()
      */
-    public function authorize($request, &$args, $roleAssignments)
+    public function authorize($request, &$args, $roleAssignments): bool
     {
         $this->addPolicy(new ContextAccessPolicy($request, $roleAssignments));
         return parent::authorize($request, $args, $roleAssignments);
@@ -62,27 +64,22 @@ class SwordHandler extends Handler
 
     /**
      * Get reference to the sword plugin
-     * @return SwordPlugin
      */
-    public function getSwordPlugin()
+    public function getSwordPlugin(): SwordPlugin
     {
-        return $this->_parentPlugin;
+        return $this->parentPlugin;
     }
 
     /**
      * Returns deposit point details
-     * @param $args array
-     * @param $request PKPRequest
-     *
-     * @return JSONMessage
      */
-    public function depositPoints($args, $request)
+    public function depositPoints(array $args, PKPRequest $request): JSONMessage
     {
         $context = $request->getContext();
         $depositPointId = $request->getUserVar('depositPointId');
         /** @var DepositPointDAO $depositPointDao */
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-        $depositPoint = $depositPointDao->getById($depositPointId, $context->getId());
+        $depositPoint = $depositPointDao->getById((int) $depositPointId, $context->getId());
         if (!$depositPoint) {
             return new JSONMessage(false);
         }
@@ -107,13 +104,12 @@ class SwordHandler extends Handler
     }
 
     /**
-     * Returns author deposit points page
-     * @param $args array
-     * @param $request PKPRequest
+     * Displays the author deposit page
      *
-     * @return JSONMessage
+     * @param array $args
+     * @param PKPRequest $request
      */
-    public function index($args, $request)
+    public function index($args, $request): void
     {
         $context = $request->getContext();
         $user = $request->getUser();
@@ -122,9 +118,11 @@ class SwordHandler extends Handler
 
         $submission = Repo::submission()->get($submissionId);
 
-        if (!$submission || !$user || !$context ||
-            ($submission->getData('contextId') != $context->getId())) {
-                $request->redirect(null, 'index');
+        if (
+            !$submission || !$user || !$context ||
+            ($submission->getData('contextId') != $context->getId())
+        ) {
+            $request->redirect(null, 'index');
         }
 
         $userCanDeposit = StageAssignment::withSubmissionIds([$submission->getId()])
@@ -153,7 +151,9 @@ class SwordHandler extends Handler
                         // Identify the deposit point this result relates to
                         $depositPoint = null;
                         foreach ($depositPoints as $candidateDepositPoint) {
-                            if ($candidateDepositPoint->getSwordUrl() == $url) $depositPoint = $candidateDepositPoint;
+                            if ($candidateDepositPoint->getSwordUrl() == $url) {
+                                $depositPoint = $candidateDepositPoint;
+                            }
                         }
 
                         // Add the result to the list
@@ -162,11 +162,11 @@ class SwordHandler extends Handler
                             'depositPoint' => $depositPoint,
                             'itemTitle' => $response->sac_title,
                             'treatment' => $response->sac_treatment,
-                            'alternateLink' => $this->_parentPlugin->getAlternateLink($response->sac_xml),
+                            'alternateLink' => $this->parentPlugin->getAlternateLink($response->sac_xml),
                         ];
                     }
                     $templateMgr->assign('results', $results);
-                    $templateMgr->display($this->_parentPlugin->getTemplateResource('results.tpl'));
+                    $templateMgr->display($this->parentPlugin->getTemplateResource('results.tpl'));
                     return;
                 } catch (\Exception $e) {
                     $notificationManager = new NotificationManager();

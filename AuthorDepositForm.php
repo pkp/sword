@@ -8,11 +8,13 @@
 * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
 *
 * @class AuthorDepositForm
+*
 * @brief Form to perform an author's SWORD deposit(s)
 */
 
 namespace APP\plugins\generic\sword;
 
+use APP\plugins\generic\sword\classes\DepositPointDAO;
 use APP\plugins\generic\sword\classes\DepositPointsHelper;
 use APP\plugins\generic\sword\classes\PKPSwordDeposit;
 use APP\submission\Submission;
@@ -23,37 +25,30 @@ use PKP\form\Form;
 
 class AuthorDepositForm extends Form
 {
-    /** @var Context $_context */
-    protected $_context = null;
-
-    /** @var SwordPlugin $_plugin */
-    protected $_plugin = null;
-
-    /** @var Submission $_submission */
-    protected $_submission = null;
-
+    protected ?Context $context = null;
+    protected ?SwordPlugin $plugin = null;
+    protected ?Submission $submission = null;
 
     public function __construct(SwordPlugin $plugin, Context $context, Submission $submission)
     {
-        $this->_plugin = $plugin;
-        $this->_context = $context;
-        $this->_submission = $submission;
+        $this->plugin = $plugin;
+        $this->context = $context;
+        $this->submission = $submission;
         parent::__construct($plugin->getTemplateResource('authorDepositForm.tpl'));
     }
 
     /**
      * Get reference to the sword plugin
-     * @return SwordPlugin
      */
-    public function getSwordPlugin()
+    public function getSwordPlugin(): SwordPlugin
     {
-        return $this->_plugin;
+        return $this->plugin;
     }
 
     /**
      * @copydoc Form::readInputData()
      */
-    public function readInputData()
+    public function readInputData(): void
     {
         $this->readUserVars([
             'authorDepositUrl',
@@ -66,35 +61,34 @@ class AuthorDepositForm extends Form
     /**
      * @copydoc Form::display()
      */
-    public function display($request = null, $template = null)
+    public function display($request = null, $template = null): void
     {
         $templateMgr = TemplateManager::getManager($request);
-        $depositPoints = $this->_getDepositableDepositPoints($this->_context);
+        $depositPoints = $this->getDepositableDepositPoints($this->context);
         $templateMgr->assign([
             'depositPoints' => $depositPoints,
-            'submission' => $this->_submission,
-            'allowAuthorSpecify' => $this->getSwordPlugin()->getSetting($this->_context->getId(), 'allowAuthorSpecify'),
-            'pluginJavaScriptURL' => $this->_plugin->getJsUrl($request),
+            'submission' => $this->submission,
+            'allowAuthorSpecify' => $this->getSwordPlugin()->getSetting($this->context->getId(), 'allowAuthorSpecify'),
+            'pluginJavaScriptURL' => $this->plugin->getJsUrl($request),
         ]);
         parent::display($request, $template);
     }
 
     /**
-     * Save form.
-     * @return array Set of SWORDAPPEntry responses
+     * Save form, depositing the submission and returning the SWORDAPPEntry responses keyed by deposit point URL.
      */
-    public function execute(...$functionArgs)
+    public function execute(...$functionArgs): array
     {
         parent::execute(...$functionArgs);
 
-        $deposit = new PKPSwordDeposit($this->_submission);
+        $deposit = new PKPSwordDeposit($this->submission);
         $deposit->setMetadata();
         $deposit->addEditorial();
         $deposit->createPackage();
 
         $responses = [];
 
-        $allowAuthorSpecify = $this->getSwordPlugin()->getSetting($this->_context->getId(), 'allowAuthorSpecify');
+        $allowAuthorSpecify = $this->getSwordPlugin()->getSetting($this->context->getId(), 'allowAuthorSpecify');
         $authorDepositUrl = $this->getData('authorDepositUrl');
         if (($allowAuthorSpecify) && ($authorDepositUrl != '')) {
             $responses[$this->getData('authorDepositUrl')] = $deposit->deposit(
@@ -107,10 +101,11 @@ class AuthorDepositForm extends Form
 
         $url = '';
         $depositPoints = $this->getData('depositPoint');
-        $depositableDepositPoints = $this->_getDepositableDepositPoints($this->_context);
+        $depositableDepositPoints = $this->getDepositableDepositPoints($this->context);
         foreach ($depositableDepositPoints as $key => $depositPoint) {
-            if (!isset($depositPoints[$key]['enabled']))
+            if (!isset($depositPoints[$key]['enabled'])) {
                 continue;
+            }
             if ($depositPoint['type'] == SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION) {
                 $url = $depositPoints[$key]['depositPoint'];
             } else { // SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED
@@ -129,18 +124,17 @@ class AuthorDepositForm extends Form
 
     /**
      * Build a list of collections available for deposit points of type SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION
-     * @param $context Context
-     * @return array
      */
-    protected function _getDepositableDepositPoints($context)
+    protected function getDepositableDepositPoints(Context $context): array
     {
         $list = [];
         /** @var DepositPointDAO $depositPointDao */
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
         $depositPoints = $depositPointDao->getByContextId($context->getId());
         foreach ($depositPoints as $depositPoint) {
-            if (!in_array($depositPoint->getType(), [SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION, SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED]))
+            if (!in_array($depositPoint->getType(), [SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION, SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED])) {
                 continue;
+            }
 
             $list[$depositPoint->getId()] = [
                 'name' => $depositPoint->getLocalizedName(),

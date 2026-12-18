@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class DepositPoint
+ *
  * @brief Deposit point entity.
  */
 
@@ -19,184 +20,160 @@ class DepositPoint extends DataObject
 {
     /**
      * Get the context ID of the deposit point.
-     * @return int
      */
-    public function getContextId()
+    public function getContextId(): int
     {
         return $this->getData('contextId');
     }
 
     /**
      * Set the journal ID of the deposit point.
-     * @param $contextId int
      */
-    public function setContextId($contextId)
+    public function setContextId(int $contextId): void
     {
         $this->setData('contextId', $contextId);
     }
 
     /**
      * Get deposit point display sequence.
-     * @return float
      */
-    public function getSequence()
+    public function getSequence(): float
     {
         return $this->getData('seq');
     }
 
     /**
      * Set deposit point display sequence
-     * @param $seq float
      */
-    public function setSequence($seq)
+    public function setSequence(float $seq): void
     {
         $this->setData('seq', $seq);
     }
 
     /**
      * Get the localized name
-     * @return string
      */
-    public function getLocalizedName()
+    public function getLocalizedName(): ?string
     {
         return $this->getLocalizedData('name');
     }
 
     /**
-     * Get deposit point name
-     * @param $locale string
-     * @return string
+     * Get deposit point name, or all localized names if no locale is given
      */
-    public function getName($locale)
+    public function getName(?string $locale = null): string|array|null
     {
         return $this->getData('name', $locale);
     }
 
     /**
      * Set deposit point name
-     * @param $name string
-     * @param $locale string?
      */
-    public function setName($name, $locale = null)
+    public function setName(string|array $name, ?string $locale = null): void
     {
         $this->setData('name', $name, $locale);
     }
 
     /**
      * Get the localized description
-     * @return string
      */
-    public function getLocalizedDescription()
+    public function getLocalizedDescription(): ?string
     {
         return $this->getLocalizedData('description');
     }
 
     /**
-     * Get deposit point description
-     * @param $locale string
-     * @return string
+     * Get deposit point description, or all localized descriptions if no locale is given
      */
-    public function getDescription($locale)
+    public function getDescription(?string $locale = null): string|array|null
     {
         return $this->getData('description', $locale);
     }
 
     /**
      * Set deposit point description
-     * @param $title string
-     * @param $locale string?
      */
-    public function setDescription($description, $locale = null)
+    public function setDescription(string|array|null $description, ?string $locale = null): void
     {
         $this->setData('description', $description, $locale);
     }
 
     /**
      * Get SWORD username
-     * @return string
      */
-    public function getSwordUsername()
+    public function getSwordUsername(): string
     {
         return $this->getData('swordUsername');
     }
 
     /**
      * Set SWORD username
-     * @param $swordUsername string
      */
-    public function setSwordUsername($swordUsername)
+    public function setSwordUsername(string $swordUsername): void
     {
         $this->setData('swordUsername', $swordUsername);
     }
 
     /**
      * Get SWORD password
-     * @return string
      */
-    public function getSwordPassword()
+    public function getSwordPassword(): string
     {
         return $this->getData('swordPassword');
     }
 
     /**
      * Set SWORD password
-     * @param $swordPassword
      */
-    public function setSwordPassword($swordPassword)
+    public function setSwordPassword(string $swordPassword): void
     {
         $this->setData('swordPassword', $swordPassword);
     }
 
     /**
      * Get SWORD api_key
-     * @return string
      */
-    public function getSwordApikey()
+    public function getSwordApikey(): string
     {
         return $this->getData('swordApikey');
     }
 
     /**
      * Set SWORD api_key
-     * @param $swordApikey string
      */
-    public function setSwordApikey($swordApikey)
+    public function setSwordApikey(string $swordApikey): void
     {
         $this->setData('swordApikey', $swordApikey);
     }
 
     /**
      * Get SWORD url
-     * @return string
      */
-    public function getSwordUrl()
+    public function getSwordUrl(): string
     {
         return $this->getData('url');
     }
 
     /**
      * Set SWORD url
-     * @param $swordUrl string
      */
-    public function setSwordUrl($swordUrl)
+    public function setSwordUrl(string $swordUrl): void
     {
         $this->setData('url', $swordUrl);
     }
 
     /**
-     * Get deposit point type
-     * @return int SWORD_DEPOSIT_TYPE_...
+     * Get deposit point type, one of the SWORD_DEPOSIT_TYPE_* constants
      */
-    public function getType()
+    public function getType(): int
     {
         return $this->getData('type');
     }
 
     /**
-     * Set deposit point type
-     * @param $type int SWORD_DEPOSIT_TYPE_...
+     * Set deposit point type, one of the SWORD_DEPOSIT_TYPE_* constants
      */
-    public function setType($type)
+    public function setType(int $type): void
     {
         $this->setData('type', $type);
     }

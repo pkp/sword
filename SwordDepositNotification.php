@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
  *
  * @class SwordDepositNotification
+ *
  * @brief Email sent to a submitting author when they have the opportunity to deposit their submission elsewhere via SWORD
  */
 

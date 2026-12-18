@@ -8,6 +8,7 @@
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordSettingsTabHandler
+ *
  * @brief Responds to requests for SWORD settings page
  */
 
@@ -24,7 +25,7 @@ use PKP\security\Role;
 class SwordSettingsTabHandler extends Handler
 {
     /** @var SwordPlugin Reference to SWORD plugin */
-    protected $_plugin = null;
+    protected $plugin = null;
 
     /**
      * Constructor
@@ -33,7 +34,7 @@ class SwordSettingsTabHandler extends Handler
     {
         parent::__construct();
 
-        $this->_plugin = $plugin;
+        $this->plugin = $plugin;
 
         $this->addRoleAssignment(
             [Role::ROLE_ID_MANAGER],
@@ -52,16 +53,12 @@ class SwordSettingsTabHandler extends Handler
 
     /**
      * SWORD plugin settings page
-     * @param $args array
-     * @param $request PKPRequest
-     *
-     * @return JSONMessage
      */
-    public function swordSettings($args, $request)
+    public function swordSettings(array $args, PKPRequest $request): JSONMessage
     {
         $context = $request->getContext();
 
-        $form = new SwordSettingsForm($this->_plugin, $context);
+        $form = new SwordSettingsForm($this->plugin, $context);
         if ($request->getUserVar('save')) {
             $form->readInputData();
             if ($form->validate()) {
@@ -70,7 +67,7 @@ class SwordSettingsTabHandler extends Handler
                 $notificationManager->createTrivialNotification(
                     $request->getUser()->getId(),
                     Notification::NOTIFICATION_TYPE_SUCCESS,
-                    array('contents' => __('plugins.generic.sword.settings.saved'))
+                    ['contents' => __('plugins.generic.sword.settings.saved')]
                 );
             }
         } else {
