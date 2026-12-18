@@ -277,7 +277,6 @@ class SwordPlugin extends GenericPlugin
         $request =& Registry::get('request');
         $templateMgr = TemplateManager::getManager($request);
         $dispatcher = $request->getDispatcher();
-        $tabLabel = __('plugins.generic.sword.settingsTabLabel');
         $templateMgr->assign(['sourceUrl' => $dispatcher->url($request, Application::ROUTE_PAGE, null, 'sword', 'swordSettings')]);
         $output .= $templateMgr->fetch($this->getTemplateResource('swordSettingsTab.tpl'));
         return false;

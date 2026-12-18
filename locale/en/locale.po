@@ -149,6 +149,9 @@ msgstr "Please select at least one submission to deposit."
 msgid "plugins.generic.sword.settings.saved"
 msgstr "Settings saved!"
 
+msgid "plugins.generic.sword.settingsTabLabel"
+msgstr "SWORD Settings"
+
 msgid "plugins.generic.sword.manager.noneCreated"
 msgstr "No deposit points have been created."
 
