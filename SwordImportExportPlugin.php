@@ -17,6 +17,7 @@ use APP\core\Application;
 use APP\facades\Repo;
 use APP\plugins\generic\sword\classes\PKPSwordDeposit;
 use APP\template\TemplateManager;
+use Exception;
 use PKP\core\JSONMessage;
 use PKP\core\PKPRequest;
 use PKP\db\DAORegistry;
@@ -266,8 +267,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 return new JSONMessage(true, $output);
                 break;
             default:
-                $dispatcher = $request->getDispatcher();
-                $dispatcher->handle404();
+                throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
         }
     }
 
