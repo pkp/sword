@@ -175,7 +175,6 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 $depositEditorial = $request->getUserVar('depositEditorial');
                 $depositGalleys = $request->getUserVar('depositGalleys');
                 $username = $request->getUserVar('swordUsername');
-                $depositIds = [];
 
                 $backLink = $request->url(
                     null, null, null,
@@ -205,7 +204,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                         }
                         try {
                             $deposit = new PKPSwordDeposit($submission);
-                            $deposit->setMetadata($request);
+                            $deposit->setMetadata();
                             if ($depositGalleys) $deposit->addGalleys();
                             if ($depositEditorial) $deposit->addEditorial();
                             $deposit->createPackage();
@@ -229,7 +228,6 @@ class SwordImportExportPlugin extends ImportExportPlugin
                             $ssi[$depositPointId] = $statementHref;
                             Repo::submission()->edit($submission, ['swordStatementIri' => serialize($ssi)]);
                             $deposit->cleanup();
-                            $depositIds[] = $response->sac_id;
                         }
                         catch (\Exception $e) {
                             $errors[] = [

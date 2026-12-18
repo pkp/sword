@@ -13,22 +13,11 @@
 
 namespace APP\plugins\generic\sword\classes;
 
-use APP\plugins\generic\sword\SwordPlugin;
 use Generator;
 use PKP\db\DAO;
 
 class DepositPointDAO extends DAO
 {
-    /** @var SwordPlugin reference to SWORD plugin */
-    protected $_plugin = null;
-
-
-    public function __construct(SwordPlugin $parentPlugin)
-    {
-        $this->_plugin = $parentPlugin;
-        parent::__construct();
-    }
-
     /**
      * Instantiate a new data object.
      * @return DepositPoint
@@ -174,16 +163,6 @@ class DepositPointDAO extends DAO
         );
 
         $this->updateLocaleFields($depositPoint);
-    }
-
-    /**
-     * Delete a deposit point.
-     * @param $depositPoint DepositPoint
-     * @return boolean
-     */
-    public function deleteObject($depositPoint)
-    {
-        return $this->deleteById($depositPoint->getId());
     }
 
     /**

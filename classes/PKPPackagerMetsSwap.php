@@ -52,9 +52,4 @@ class PKPPackagerMetsSwap extends \PackagerMetsSwap
             fwrite($fh, "</dmdSec>\n");
         }
     }
-
-    public function setPrimaryAuthor($author)
-    {
-        $this->primaryAuthor = $author;
-    }
 }

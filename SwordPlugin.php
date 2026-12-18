@@ -53,7 +53,7 @@ class SwordPlugin extends GenericPlugin
         if (parent::register($category, $path, $mainContextId)) {
             Hook::add('PluginRegistry::loadCategory', array(&$this, 'callbackLoadCategory'));
             if ($this->getEnabled()) {
-                $depositPointDao = new DepositPointDAO($this);
+                $depositPointDao = new DepositPointDAO();
                 DAORegistry::registerDao('DepositPointDAO', $depositPointDao);
 
                 Hook::add('TemplateManager::display', [$this, 'callbackDisplayTemplate']);
@@ -151,7 +151,6 @@ class SwordPlugin extends GenericPlugin
         $request = Registry::get('request');
         $user = $request->getUser();
         $context = $request->getContext();
-        $dispatcher = $request->getDispatcher();
         $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
         $depositPoints = $depositPointDao->getByContextId($context->getId());
         $sendDepositNotification = $this->getSetting($context->getId(), 'allowAuthorSpecify') ? true : false;
@@ -167,7 +166,7 @@ class SwordPlugin extends GenericPlugin
 
             try {
                 $deposit = new PKPSwordDeposit($submission);
-                $deposit->setMetadata($request);
+                $deposit->setMetadata();
                 $deposit->addEditorial();
                 $deposit->createPackage();
                 $deposit->deposit(
@@ -259,7 +258,7 @@ class SwordPlugin extends GenericPlugin
             $handler = new SwordSettingsTabHandler($this);
             return true;
         } elseif ($page === 'sword' && in_array($op, ['depositPoints', 'performManagerOnlyDeposit', 'index'])) {
-            $handler = new SwordHandler($this);
+            $handler = new SwordHandler();
             return true;
         }
         return false;
@@ -321,7 +320,6 @@ class SwordPlugin extends GenericPlugin
      */
     public function getActions($request, $verb)
     {
-        $router = $request->getRouter();
         $dispatcher = $request->getDispatcher();
         return array_merge(
             // Settings

@@ -18,7 +18,6 @@ use APP\plugins\generic\sword\classes\PKPSwordDeposit;
 use APP\submission\Submission;
 use APP\template\TemplateManager;
 use PKP\context\Context;
-use PKP\core\PKPRequest;
 use PKP\db\DAORegistry;
 use PKP\form\Form;
 
@@ -82,16 +81,14 @@ class AuthorDepositForm extends Form
 
     /**
      * Save form.
-     * @param $request PKPRequest
      * @return array Set of SWORDAPPEntry responses
      */
     public function execute(...$functionArgs)
     {
         parent::execute(...$functionArgs);
-        $request = $functionArgs[0];
 
         $deposit = new PKPSwordDeposit($this->_submission);
-        $deposit->setMetadata($request);
+        $deposit->setMetadata();
         $deposit->addEditorial();
         $deposit->createPackage();
 
