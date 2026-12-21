@@ -141,31 +141,35 @@ class SwordHandler extends Handler
             $authorDepositForm->readInputData();
             if ($authorDepositForm->validate()) {
                 try {
-                    $responses = $authorDepositForm->execute($request);
                     $templateMgr = TemplateManager::getManager($request);
-                    $results = [];
+                    $results = $errors = [];
                     /** @var DepositPointDAO $depositPointDao */
                     $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-                    $depositPoints = iterator_to_array($depositPointDao->getByContextId($context->getId()));
-                    foreach ($responses as $url => $response) {
-                        // Identify the deposit point this result relates to
-                        $depositPoint = null;
-                        foreach ($depositPoints as $candidateDepositPoint) {
-                            if ($candidateDepositPoint->getSwordUrl() == $url) {
-                                $depositPoint = $candidateDepositPoint;
-                            }
+                    foreach ($authorDepositForm->execute($request) as $result) {
+                        $depositPoint = $result['depositPointId']
+                            ? $depositPointDao->getById($result['depositPointId'], $context->getId())
+                            : null;
+                        if ($result['error'] !== null) {
+                            $errors[] = [
+                                'url' => $result['url'],
+                                'depositPoint' => $depositPoint,
+                                'message' => $result['error'],
+                            ];
+                            continue;
                         }
-
-                        // Add the result to the list
+                        $response = $result['response'];
                         $results[] = [
-                            'url' => $url,
+                            'url' => $result['url'],
                             'depositPoint' => $depositPoint,
                             'itemTitle' => $response->sac_title,
                             'treatment' => $response->sac_treatment,
                             'alternateLink' => $this->parentPlugin->getAlternateLink($response->sac_xml),
                         ];
                     }
-                    $templateMgr->assign('results', $results);
+                    $templateMgr->assign([
+                        'results' => $results,
+                        'errors' => $errors,
+                    ]);
                     $templateMgr->display($this->parentPlugin->getTemplateResource('results.tpl'));
                     return;
                 } catch (\Exception $e) {

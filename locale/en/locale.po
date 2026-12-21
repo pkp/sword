@@ -20,6 +20,9 @@ msgstr "Allow Managers and (optionally) Authors to deposit submissions via the S
 msgid "plugins.generic.sword.accessDenied"
 msgstr "(Access Denied)"
 
+msgid "plugins.generic.sword.serviceDocumentError"
+msgstr "(The repository did not return a valid SWORD service document)"
+
 msgid "plugins.generic.sword.descriptionUnsupported"
 msgstr "Allow Managers and (optionally) Authors to deposit submissions via the SWORD protocol. Note that this plugin requires the Zip extension, which is currently NOT installed."
 

@@ -32,7 +32,6 @@ class DepositPointsHelper
             // Attempt to match one of the service point auto-discovery link forms specified at:
             // http://swordapp.github.io/SWORDv2-Profile/SWORDProfile.html#autodiscovery
             if (preg_match('/<html:link\s+rel="(sword|http:\/\/purl.org\/net\/sword\/discovery\/service-document)"\s+href="([^"]+)"\s*[\/]?>/i', $response->getBody(), $matches)) {
-                error_log('SUCCESSFULLY RESOLVED ' . $matches[2]);
                 return $matches[2];
             }
         } catch (\Throwable) {
@@ -43,14 +42,19 @@ class DepositPointsHelper
     }
 
     /**
-     * Connects to a SWORD server and returns a list of collection titles keyed by collection URL
+     * Connects to a SWORD server and returns a list of collection titles keyed by collection URL.
+     * If the server can't be read, a single entry with the URL "#" describes the problem.
      */
     public static function loadCollectionsFromServer(string $url, ?string $username, ?string $password, ?string $apikey = null): array
     {
         $depositPoints = [];
         $clientOpts = $apikey ? [CURLOPT_HTTPHEADER => ['X-Ojs-Sword-Api-Token:' . $apikey]] : [];
         $client = new \SWORDAPPClient($clientOpts);
-        $doc = $client->servicedocument($url, $username, $password, '');
+        try {
+            $doc = $client->servicedocument($url, $username, $password, '');
+        } catch (\Exception) {
+            return ['#' => __('plugins.generic.sword.serviceDocumentError')];
+        }
         if ($doc->sac_status != 200) {
             return ['#' => __('plugins.generic.sword.accessDenied')];
         }

@@ -1,14 +1,14 @@
 {**
  * templates/authorDepositForm.tpl
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2003-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2003-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * Display list of deposit points.
  *}
 
-{include file="frontend/components/header.tpl" pageTitle="user.register"}
+{include file="frontend/components/header.tpl" pageTitle="plugins.importexport.sword.deposit"}
 
 {literal}
 <script type="text/javascript">
