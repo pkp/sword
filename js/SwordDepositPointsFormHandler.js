@@ -1,8 +1,8 @@
 /**
  * @file js/SwordDepositPointsFormHandler.js
  *
- * Copyright (c) 2014-2024 Simon Fraser University
- * Copyright (c) 2000-2024 John Willinsky
+ * Copyright (c) 2014-2026 Simon Fraser University
+ * Copyright (c) 2000-2026 John Willinsky
  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class SwordDepositPointsFormHandler
@@ -32,7 +32,6 @@
 
 		$form.find('select#depositPoint').change(this.callbackWrapper(this.loadDepositPointsDetails));
 		$form.find('button#refreshBtn').click(this.callbackWrapper(this.loadDepositPointsDetails));
-		$form.find('button#selectAllBtn').click(this.callbackWrapper(this.selectAllSubmissions));
 		// fill form if dropdown is set on page load
 		if ($('select#depositPoint').val() != "") {
 			this.loadDepositPointsDetails();
@@ -81,17 +80,6 @@
 					depositPointId: selectedDepositPoint
 				});
 			}, 'json');
-		}
-
-	/**
-	 * Callback to load deposit points details
-	 *
-	 * @private
-	 */
-	$.pkp.plugins.sword.js.SwordDepositPointsFormHandler.prototype.
-		selectAllSubmissions =
-		function() {
-			$('div.pkpListPanel--selectSubmissions input[type=checkbox]').prop('checked',true);
 		}
 
 	/** @param {jQuery} $ jQuery closure. */

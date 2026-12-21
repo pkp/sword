@@ -19,6 +19,7 @@ use APP\plugins\generic\sword\classes\DepositPointsHelper;
 use APP\plugins\generic\sword\classes\PKPSwordDeposit;
 use APP\submission\Submission;
 use APP\template\TemplateManager;
+use Exception;
 use PKP\context\Context;
 use PKP\db\DAORegistry;
 use PKP\form\Form;
@@ -75,51 +76,72 @@ class AuthorDepositForm extends Form
     }
 
     /**
-     * Save form, depositing the submission and returning the SWORDAPPEntry responses keyed by deposit point URL.
+     * Save form, depositing the submission in each selected repository. Returns one result per
+     * repository, with the deposit point ID (null for an author-specified URL), the URL, and either
+     * the SWORDAPPEntry response or an error message, so that a failure doesn't hide the other deposits.
      */
     public function execute(...$functionArgs): array
     {
         parent::execute(...$functionArgs);
 
-        $deposit = new PKPSwordDeposit($this->submission);
-        $deposit->setMetadata();
-        $deposit->addEditorial();
-        $deposit->createPackage();
-
-        $responses = [];
-
+        $destinations = [];
         $allowAuthorSpecify = $this->getSwordPlugin()->getSetting($this->context->getId(), 'allowAuthorSpecify');
-        $authorDepositUrl = $this->getData('authorDepositUrl');
+        $authorDepositUrl = (string) $this->getData('authorDepositUrl');
         if (($allowAuthorSpecify) && ($authorDepositUrl != '')) {
-            $responses[$this->getData('authorDepositUrl')] = $deposit->deposit(
-                $this->getData('authorDepositUrl'),
-                $this->getData('authorDepositUsername'),
-                $this->getData('authorDepositPassword')
-            );
-            $deposit->cleanup();
+            $destinations[] = [
+                'depositPointId' => null,
+                'url' => $authorDepositUrl,
+                'username' => (string) $this->getData('authorDepositUsername'),
+                'password' => (string) $this->getData('authorDepositPassword'),
+                'apikey' => null,
+            ];
         }
 
-        $url = '';
         $depositPoints = $this->getData('depositPoint');
-        $depositableDepositPoints = $this->getDepositableDepositPoints($this->context);
-        foreach ($depositableDepositPoints as $key => $depositPoint) {
+        foreach ($this->getDepositableDepositPoints($this->context) as $key => $depositPoint) {
             if (!isset($depositPoints[$key]['enabled'])) {
                 continue;
             }
-            if ($depositPoint['type'] == SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION) {
-                $url = $depositPoints[$key]['depositPoint'];
-            } else { // SWORD_DEPOSIT_TYPE_OPTIONAL_FIXED
-                $url = $depositPoint['url'];
+            $destinations[] = [
+                'depositPointId' => $key,
+                'url' => $depositPoint['type'] == SWORD_DEPOSIT_TYPE_OPTIONAL_SELECTION
+                    ? (string) ($depositPoints[$key]['depositPoint'] ?? '')
+                    : $depositPoint['url'],
+                'username' => $depositPoint['username'] ?: (string) ($depositPoints[$key]['username'] ?? ''),
+                'password' => $depositPoint['password'] ?: (string) ($depositPoints[$key]['password'] ?? ''),
+                'apikey' => $depositPoint['apikey'],
+            ];
+        }
+
+        $deposit = new PKPSwordDeposit($this->submission);
+        $results = [];
+        try {
+            $deposit->setMetadata();
+            $deposit->addEditorial();
+            $deposit->createPackage();
+            foreach ($destinations as $destination) {
+                $result = [
+                    'depositPointId' => $destination['depositPointId'],
+                    'url' => $destination['url'],
+                    'response' => null,
+                    'error' => null,
+                ];
+                try {
+                    $result['response'] = $deposit->deposit(
+                        $destination['url'],
+                        $destination['username'],
+                        $destination['password'],
+                        $destination['apikey']
+                    );
+                } catch (Exception $e) {
+                    $result['error'] = $e->getMessage();
+                }
+                $results[] = $result;
             }
-            $responses[$depositPoint['url']] = $deposit->deposit(
-                $url,
-                $depositPoint['username'] ?: $depositPoints[$key]['username'],
-                $depositPoint['password'] ?: $depositPoints[$key]['password'],
-                $depositPoint['apikey']
-            );
+        } finally {
             $deposit->cleanup();
         }
-        return $responses;
+        return $results;
     }
 
     /**

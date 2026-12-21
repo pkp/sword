@@ -47,9 +47,9 @@ class SwordDepositPointForm extends Form
         // Add form checks
         $this->addCheck(new FormValidatorPost($this));
         $this->addCheck(new FormValidatorCSRF($this));
-        $this->addCheck(new FormValidatorLocale($this, 'name', 'required', 'plugins.generic.sword.depositPoints.required.field'));
-        $this->addCheck(new FormValidator($this, 'depositPointType', 'required', 'plugins.generic.sword.depositPoints.required.field'));
-        $this->addCheck(new FormValidatorUrl($this, 'swordUrl', 'required', 'plugins.generic.sword.depositPoints.required.field'));
+        $this->addCheck(new FormValidatorLocale($this, 'name', 'required', 'validator.required'));
+        $this->addCheck(new FormValidator($this, 'depositPointType', 'required', 'validator.required'));
+        $this->addCheck(new FormValidatorUrl($this, 'swordUrl', 'required', 'validator.url'));
     }
 
     /**
@@ -57,9 +57,10 @@ class SwordDepositPointForm extends Form
      */
     public function initData(): void
     {
-        if ($this->depositPointId) {
-            $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
-            $depositPoint = $depositPointDao->getById($this->depositPointId, $this->contextId);
+        $depositPoint = $this->depositPointId
+            ? DAORegistry::getDAO('DepositPointDAO')->getById($this->depositPointId, $this->contextId)
+            : null;
+        if ($depositPoint) {
             $this->setData('swordUrl', $depositPoint->getSwordUrl());
             $this->setData('name', $depositPoint->getName(null));
             $this->setData('description', $depositPoint->getDescription(null));

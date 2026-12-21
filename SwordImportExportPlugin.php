@@ -166,7 +166,7 @@ class SwordImportExportPlugin extends ImportExportPlugin
                 $context = $request->getContext();
 
                 $depositPointId = $request->getUserVar('depositPoint');
-                $password = $request->getUserVar('swordPassword');
+                $password = (string) $request->getUserVar('swordPassword');
                 if ($password == SWORD_PASSWORD_SLUG) {
                     $depositPointDao = DAORegistry::getDAO('DepositPointDAO');
                     $depositPoint = $depositPointDao->getById((int) $depositPointId, $context->getId());
@@ -175,10 +175,10 @@ class SwordImportExportPlugin extends ImportExportPlugin
                     }
                 }
 
-                $swordDepositPoint = $request->getUserVar('swordDepositPoint');
+                $swordDepositPoint = (string) $request->getUserVar('swordDepositPoint');
                 $depositEditorial = $request->getUserVar('depositEditorial');
                 $depositGalleys = $request->getUserVar('depositGalleys');
-                $username = $request->getUserVar('swordUsername');
+                $username = (string) $request->getUserVar('swordUsername');
 
                 $backLink = $request->url(
                     null,
@@ -232,14 +232,15 @@ class SwordImportExportPlugin extends ImportExportPlugin
                             });
 
                             $statementLink = array_shift($statementCandidates);
-                            $statementHref = $statementLink->sac_linkhref->__toString();
-                            $data = $submission->getAllData();
-                            $ssi = [];
-                            if (isset($data['swordStatementIri'])) {
-                                $ssi = unserialize($data['swordStatementIri']);
+                            if ($statementLink) {
+                                $data = $submission->getAllData();
+                                $ssi = [];
+                                if (isset($data['swordStatementIri'])) {
+                                    $ssi = unserialize($data['swordStatementIri']);
+                                }
+                                $ssi[$depositPointId] = $statementLink->sac_linkhref->__toString();
+                                Repo::submission()->edit($submission, ['swordStatementIri' => serialize($ssi)]);
                             }
-                            $ssi[$depositPointId] = $statementHref;
-                            Repo::submission()->edit($submission, ['swordStatementIri' => serialize($ssi)]);
                             $deposit->cleanup();
                         } catch (\Exception $e) {
                             $errors[] = [

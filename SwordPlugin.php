@@ -30,6 +30,7 @@ use PKP\core\PKPRequest;
 use PKP\core\Registry;
 use PKP\db\DAORegistry;
 use PKP\decision\types\Accept;
+use PKP\decision\types\SkipExternalReview;
 use PKP\linkAction\LinkAction;
 use PKP\linkAction\request\RedirectAction;
 use PKP\observers\events\DecisionAdded;
@@ -64,9 +65,12 @@ class SwordPlugin extends GenericPlugin
                 Hook::add('Template::Settings::website', [$this, 'callbackSettingsTab']);
                 Hook::add('LoadComponentHandler', [$this, 'setupGridHandler']);
                 Event::listen(DecisionAdded::class, [$this, 'callbackAuthorDeposits']);
+                Hook::add('Mailer::Mailables', [$this, 'addMailable']);
 
-                // Preprints
-                Hook::add('Publication::publish', [$this, 'callbackPublish']);
+                // Preprints have no accept decision, so they are deposited when posted
+                if (Application::get()->getName() === 'ops') {
+                    Hook::add('Publication::publish', [$this, 'callbackPublish']);
+                }
 
                 // Extend the submission schema to include the SWORD statement IRI
                 Hook::add('Schema::get::submission', function ($hookName, $args) {
@@ -134,11 +138,11 @@ class SwordPlugin extends GenericPlugin
     }
 
     /**
-     * Performs automatic deposit on accept decision
+     * Performs automatic deposit when a submission is accepted, with or without review
      */
     public function callbackAuthorDeposits(DecisionAdded $event): void
     {
-        if (!($event->decisionType instanceof Accept)) {
+        if (!($event->decisionType instanceof Accept) && !($event->decisionType instanceof SkipExternalReview)) {
             return;
         }
 
@@ -230,6 +234,15 @@ class SwordPlugin extends GenericPlugin
                 }
             }
         }
+    }
+
+    /**
+     * Add the deposit notification email to the mailables, so it can be edited in the workflow email settings
+     */
+    public function addMailable(string $hookName, array $args): bool
+    {
+        $args[0]->push(SwordDepositNotification::class);
+        return false;
     }
 
     /**

@@ -24,7 +24,10 @@ use APP\section\Section;
 use APP\submission\Submission;
 use Exception;
 use PKP\context\Context;
+use PKP\db\DAORegistry;
 use PKP\file\FileManager;
+use PKP\submission\Genre;
+use PKP\submission\GenreDAO;
 use PKP\submissionFile\SubmissionFile;
 
 require_once __DIR__ . '/../libs/swordappv2/swordappclient.php';
@@ -40,6 +43,9 @@ class PKPSwordDeposit
     protected ?Section $section = null;
     protected ?Issue $issue = null;
     protected ?Submission $submission = null;
+
+    /** IDs of the submission files already added to the package */
+    protected array $addedSubmissionFileIds = [];
 
     /**
      * Constructor.
@@ -110,41 +116,56 @@ class PKPSwordDeposit
      */
     public function addFile(SubmissionFile $submissionFile): void
     {
+        if (in_array($submissionFile->getId(), $this->addedSubmissionFileIds)) {
+            return;
+        }
+        $this->addedSubmissionFileIds[] = $submissionFile->getId();
+
         $file = Services::get('file')->get($submissionFile->getData('fileId'));
-        $targetFilename = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $submissionFile->getLocalizedData('name'));
+        $filename = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', $submissionFile->getLocalizedData('name'));
+        $targetFilename = $filename;
+        for ($i = 2; file_exists($this->outPath . '/files/' . $targetFilename); $i++) {
+            $targetFilename = "{$i}-{$filename}";
+        }
         $targetFilePath = $this->outPath . '/files/' . $targetFilename;
         file_put_contents($targetFilePath, Services::get('file')->fs->read($file->path));
         $this->package->addFile($targetFilename, $file->mimetype);
     }
 
     /**
-     * Add all article galleys to the deposit package.
+     * Add all galleys to the deposit package. Galleys without a file, such as remote URLs, are skipped.
      */
     public function addGalleys(): void
     {
         foreach ($this->submission->getCurrentPublication()->getData('galleys') as $galley) {
-            $this->addFile($galley->getFile());
+            $submissionFile = $galley->getFile();
+            if ($submissionFile) {
+                $this->addFile($submissionFile);
+            }
         }
     }
 
     /**
-     * Add the single most recent editorial file to the deposit package.
-     * Returns true if a file was added.
+     * Add the single most recent editorial file to the deposit package, taken from the
+     * latest workflow stage that has one. Files whose genre is neither supplementary nor
+     * dependent, such as the article text, are preferred. Preprints have no editorial
+     * files, so the most recent preprint file is used instead. Returns true if a file was added.
      */
     public function addEditorial(): bool
     {
-        $fileStages = [
-            SubmissionFile::SUBMISSION_FILE_PRODUCTION_READY,
-            SubmissionFile::SUBMISSION_FILE_COPYEDIT,
-            SubmissionFile::SUBMISSION_FILE_REVIEW_FILE,
-            SubmissionFile::SUBMISSION_FILE_SUBMISSION
-        ];
-        $submissionFiles = iterator_to_array(Repo::submissionFile()->getCollector()
+        $fileStages = Application::get()->getName() === 'ops'
+            ? [SubmissionFile::SUBMISSION_FILE_PROOF]
+            : [
+                SubmissionFile::SUBMISSION_FILE_PRODUCTION_READY,
+                SubmissionFile::SUBMISSION_FILE_COPYEDIT,
+                SubmissionFile::SUBMISSION_FILE_REVIEW_FILE,
+                SubmissionFile::SUBMISSION_FILE_SUBMISSION
+            ];
+        // Files are returned most recent first
+        $submissionFiles = Repo::submissionFile()->getCollector()
             ->filterBySubmissionIds([$this->submission->getId()])
             ->filterByFileStages($fileStages)
-            ->getMany());
-        // getBySubmission orders results by id ASC, let's reverse the array to have recent files first
-        $submissionFiles = array_reverse($submissionFiles, true);
+            ->getMany();
         $files = [];
         foreach ($submissionFiles as $submissionFile) {
             $fileStage = $submissionFile->getFileStage();
@@ -153,16 +174,28 @@ class PKPSwordDeposit
             }
             $files[$fileStage][] = $submissionFile;
         }
-        // Move through stages in reverse order and try to use them.
-        $mostRecentEditorialFile = null;
+        /** @var GenreDAO $genreDao */
+        $genreDao = DAORegistry::getDAO('GenreDAO');
+        $primaryGenreIds = array_map(
+            fn (Genre $genre) => $genre->getId(),
+            $genreDao->getPrimaryByContextId($this->context->getId())->toArray()
+        );
+        $primaryFile = $anyFile = null;
         foreach ($fileStages as $subFileStage) {
-            if (isset($files[$subFileStage])) {
-                $mostRecentEditorialFile = array_shift($files[$subFileStage]);
-                $this->addFile($mostRecentEditorialFile);
-                return true;
+            foreach ($files[$subFileStage] ?? [] as $submissionFile) {
+                $anyFile ??= $submissionFile;
+                if (in_array($submissionFile->getData('genreId'), $primaryGenreIds)) {
+                    $primaryFile = $submissionFile;
+                    break 2;
+                }
             }
         }
-        return false;
+        $editorialFile = $primaryFile ?? $anyFile;
+        if (!$editorialFile) {
+            return false;
+        }
+        $this->addFile($editorialFile);
+        return true;
     }
 
     /**

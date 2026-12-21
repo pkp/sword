@@ -88,7 +88,14 @@
 				</submissions-list-panel>
 				{/fbvFormSection}
 				{fbvElement type="submit" label="plugins.importexport.sword.deposit" id="depositBtn" inline=true}
-				{fbvElement type="button" label="common.selectAll" id="selectAllBtn" inline=true}
+				<pkp-button :disabled="!components.submissions.itemsMax" @click="toggleSelectAll">
+					<template v-if="components.submissions.itemsMax && selectedSubmissions.length >= components.submissions.itemsMax">
+						{translate key="common.selectNone"}
+					</template>
+					<template v-else>
+						{translate key="common.selectAll"}
+					</template>
+				</pkp-button>
 			{/fbvFormArea}
 		</form>
 	</div>

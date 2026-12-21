@@ -23,6 +23,9 @@ tab. Find the Sword client plugin listed there and use the `Install` button to i
   -   Type: select your requirement.
 -   Save and Exit
   
+### Deposited Data
+- Each deposit includes the submission's metadata, including the names, affiliations and email addresses of its contributors, along with the selected files.
+
 ### Import/Export Plugin
  - Select Sword Plugin in Import/Export Plugins
  - Go to **Import/Export Data**

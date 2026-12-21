@@ -24,15 +24,6 @@
 				refreshOn: null
 			{rdelim}
 		);
-
-		pageUrl = document.location.toString();
-		if (pageUrl.match('#')) {ldelim}
-			pageAnchor = pageUrl.split('#')[1];
-			var $selectedTab = $(".pkpTabs").get(0);
-			if ($selectedTab) {ldelim}
-				$selectedTab.__vue__.setCurrentTab(pageAnchor);
-			{rdelim}
-		{rdelim}
 	{rdelim});
 </script>
 </tab>
